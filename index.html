@@ -324,7 +324,24 @@ const ls = {
   set(k, v){ try{ localStorage.setItem(k, v); }catch{ throw {code: "quota_exceeded"}; } },
   del(k){ try{ localStorage.removeItem(k); }catch{} }
 };
-const getKey = () => (ls.get(KEY) || "").trim();
+/* Demo setup link: #key=...&exp=YYYY-MM-DD saves the key in this browser until the end of that date,
+   then removes it from the address bar so it isn't left on screen or in bookmarks. */
+const EXP = "tcs_gemini_key_exp";
+let expiredNow = false;
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+(() => {
+  const h = location.hash, m = h.match(/(?:^#|&)key=([^&]+)/); if (!m) return;
+  let k = ""; try{ k = decodeURIComponent(m[1]).trim(); }catch{}
+  const e = (h.match(/(?:^#|&)exp=(\d{4}-\d{2}-\d{2})/) || [])[1];
+  if (/^[\w-]{20,}$/.test(k)){ try{ localStorage.setItem(KEY, k); e ? localStorage.setItem(EXP, e) : localStorage.removeItem(EXP); }catch{} }
+  history.replaceState(null, "", location.pathname + location.search + "#studio");
+})();
+const getExp = () => ls.get(EXP) || "";
+const getKey = () => {
+  const e = getExp();
+  if (e && today() > e){ ls.del(KEY); ls.del(EXP); expiredNow = true; }
+  return (ls.get(KEY) || "").trim();
+};
 const tiers = () => { try{ return {...DEF, ...JSON.parse(ls.get(CFG) || "{}")}; }catch{ return {...DEF}; } };
 const toB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
 
@@ -361,7 +378,7 @@ async function call(model, body, onText){
   return {text, finish};
 }
 async function sample(prompt, opts = {}){
-  if (!getKey()){ location.hash = "settings"; throw {code: "no_key"}; }
+  if (!getKey()){ if (expiredNow) throw {code: "expired"}; location.hash = "settings"; throw {code: "no_key"}; }
   const t = tiers(); let model = opts.model || t[opts.modelTier] || t.default;
   const parts = [{text: String(prompt)}];
   for (const b of opts.images || []) parts.push({inline_data: {mime_type: b.type || "image/jpeg", data: await toB64(b)}});
@@ -437,8 +454,8 @@ const downloads = {
 
 window.claude = {use: async n => ({sample, db, downloads})[n] ?? null};
 window.TCS_GEMINI = {
-  API, DEF, NS, getKey, tiers, downloads,
-  setKey: k => k ? ls.set(KEY, k) : ls.del(KEY),
+  API, DEF, NS, getKey, getExp, tiers, downloads, wasExpired: () => expiredNow,
+  setKey: k => { ls.del(EXP); k ? ls.set(KEY, k) : ls.del(KEY); },
   setTiers: t => ls.set(CFG, JSON.stringify(t)),
   getList: () => { try{ return JSON.parse(ls.get("tcs_gemini_list") || "[]"); }catch{ return []; } },
   setList: l => ls.set("tcs_gemini_list", JSON.stringify(l)),
@@ -946,7 +963,7 @@ async function generate(req){
   finally{ busy($("#goBtn"), false); setTimeout(() => prog(null), 600); }
 }
 const genErr = e => { const c = e?.code, m = e?.message ? " (" + String(e.message).slice(0,160) + ")" : "";
-  return c === "no_key" ? "Add your Gemini API key on the Settings tab first." : c === "bad_key" ? "Google rejected the API key. Check it on the Settings tab." + m :
+  return c === "expired" ? "This demo has ended. Please contact Brain Veda Academy to continue." : c === "no_key" ? "Add your Gemini API key on the Settings tab first." : c === "bad_key" ? "Google rejected the API key. Check it on the Settings tab." + m :
   c === "rate_limited" ? "Gemini's rate limit or free quota was reached. Wait a minute and try again, or choose a lighter model." : c === "network" ? "Couldn't reach Google. Check your internet connection." : c === "busy" ? "All Gemini models are busy right now. Wait a minute and press Generate again." :
   c === "blocked" ? "Gemini declined this request" + m + ". Try rewording the chapter or notes." : c === "model_not_found" ? "That model isn't available for your key. Pick another on the Settings tab." :
   c === "truncated" ? "The answer was too long and got cut off. Try fewer questions or slides." : c && c !== "badjson" ? "That didn't work" + m + ". Please press Generate again." : "That didn't work. Please press Generate again."; };
@@ -1619,8 +1636,9 @@ function fillModels(){
   f.value = names.includes(cur) ? cur : "";
 }
 function keyNote(){
-  const k = G.getKey();
-  say("#gStatus", k ? `A key is saved (ends in …${k.slice(-4)}).` : "No key saved yet. Paste your key and press Save and test key.", !k);
+  const k = G.getKey(), e = G.getExp();
+  const until = e ? ` Demo access until ${new Date(e + "T00:00").toLocaleDateString("en-IN", {day: "numeric", month: "short", year: "numeric"})}.` : "";
+  say("#gStatus", k ? `A key is saved (ends in …${k.slice(-4)}).${until}` : G.wasExpired() ? "The demo access has ended. Paste a key to continue." : "No key saved yet. Paste your key and press Save and test key.", !k);
 }
 $("#gForm").addEventListener("submit", async e => {
   e.preventDefault();
