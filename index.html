@@ -333,7 +333,7 @@ const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(
   const h = location.hash, m = h.match(/(?:^#|&)key=([^&]+)/); if (!m) return;
   let k = ""; try{ k = decodeURIComponent(m[1]).trim(); }catch{}
   const e = (h.match(/(?:^#|&)exp=(\d{4}-\d{2}-\d{2})/) || [])[1];
-  if (/^[\w-]{20,}$/.test(k)){ try{ localStorage.setItem(KEY, k); e ? localStorage.setItem(EXP, e) : localStorage.removeItem(EXP); }catch{} }
+  if (/^[\w.-]{20,}$/.test(k)){ try{ localStorage.setItem(KEY, k); e ? localStorage.setItem(EXP, e) : localStorage.removeItem(EXP); }catch{} }
   history.replaceState(null, "", location.pathname + location.search + "#studio");
 })();
 const getExp = () => ls.get(EXP) || "";
