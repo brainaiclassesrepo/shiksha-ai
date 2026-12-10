@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BrainVeda Content Studio (Gemini)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, capable staff-room tool; plain words, teacher-friendly.
+   IDEA: an exercise-book worksheet coming off the academy's own press.
+   PICTURE: the live printable sheet (or slide deck) itself, large, with the academy header.
+   COLOUR and TYPE: brand navy field, saffron accent, warm paper; Baloo 2 titles, Mukta body (Hindi-ready).
+   LAYOUT: brand band with tabs; form column left, paper right; stacks under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#0e1622);--ink:light-dark(#16202c,#e6ebf2);--muted:light-dark(#5a6878,#9aa8b8);--card:light-dark(#ffffff,#162231);--line:light-dark(#d7dde5,#2a3a4d);--brand:#14365c;--accent:#f29f05;--soft:light-dark(#fff6e3,#2a2210)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Mukta,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.1;margin:0}
+.top{background:var(--brand);color:#fff;padding:18px max(4vw,16px) 0}
+.brandrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:52px;height:52px;flex:none;border-radius:50%;object-fit:contain;background:#fff}
+.brandrow h1{font-size:clamp(24px,3.4vw,34px)}
+.brandrow p{margin:0;opacity:.8;font-size:15px}
+.cfgnote{margin-left:auto;font-size:13px;opacity:.75;max-width:260px}
+nav{display:flex;gap:4px;margin-top:16px;overflow-x:auto}
+nav a{color:#fff;text-decoration:none;padding:10px 18px;border-radius:10px 10px 0 0;font-weight:600;opacity:.8;flex:none;min-height:44px}
+nav a.on{background:var(--bg);color:var(--ink);opacity:1}
+nav a:focus-visible{outline:3px solid var(--accent)}
+.badge{background:var(--accent);color:#111;border-radius:99px;padding:0 8px;font-size:13px;margin-left:6px}
+main{padding:24px max(4vw,16px) 48px;max-width:1360px;margin:0 auto}
+.view{display:none}.view.on{display:block}
+.studio{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel h2{font-size:22px;margin-bottom:10px}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:light-dark(#fff,#0f1926);color:var(--ink);min-height:44px}
+input[type=checkbox],input[type=radio],input[type=color]{width:auto;min-height:0}
+input[type=color]{width:56px;height:44px;padding:2px}
+textarea{min-height:64px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,.chip:focus-visible{outline:3px solid var(--accent);outline-offset:1px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px}
+.types label{margin:0;display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px;cursor:pointer;font-weight:600}
+.types label:has(input:checked){border-color:var(--accent);background:var(--soft)}
+button,.btn{font:inherit;font-weight:600;border:0;border-radius:10px;padding:10px 16px;min-height:44px;cursor:pointer;background:light-dark(#e5eaf0,#22324a);color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.go,.btn.go{background:var(--accent);color:#111}
+button.wide{width:100%;margin-top:16px;font-size:17px}
+button:disabled{opacity:.55;cursor:wait}
+.wa{background:#1f9d55;color:#fff}
+.status{font-size:14px;color:var(--muted);margin-top:8px;min-height:22px}
+.status.err{color:#c0392b}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.tools .grow{flex:1 1 160px}
+.hint{font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:4px 4px 4px 12px;font-size:14px;cursor:pointer;background:var(--card);user-select:none;min-height:36px}
+.chip.on{background:var(--soft);border-color:var(--accent)}
+.chip .x{background:none;border:0;min-height:28px;padding:0 8px;font-size:16px;color:var(--muted)}
+.chip::before{content:"○";font-size:12px;color:var(--muted)}.chip.on::before{content:"●";color:var(--accent)}
+.addchip{display:flex;gap:6px;margin-top:6px}.addchip input{min-height:38px;padding:6px 10px;font-size:15px}.addchip button{min-height:38px;padding:6px 12px}
+.photos{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.photos span{font-size:13px;background:var(--soft);border-radius:8px;padding:2px 8px}
+.sheetwrap{background:light-dark(#d9dee6,#0a111b);border-radius:14px;padding:clamp(10px,2.5vw,28px)}
+.share{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.share h3{font-size:19px;margin-bottom:4px}
+@media(max-width:700px){.share{grid-template-columns:minmax(0,1fr)}}
+.list{display:grid;gap:10px}
+.item{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.item .t{flex:1 1 240px}
+.item b{display:block}
+.item small{color:var(--muted)}
+.tag{font-size:13px;padding:2px 10px;border-radius:99px;background:light-dark(#e8edf3,#22324a)}
+.tag.new{background:#ffe2a8;color:#5a3a00}.tag.done{background:#c9ecd4;color:#124a26}
+.cols{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:900px){.cols{grid-template-columns:minmax(0,1fr)}}
+.preset{display:flex;gap:6px;margin-bottom:4px}.preset select{flex:1}
+.filters{display:grid;grid-template-columns:minmax(0,2fr) repeat(4,minmax(0,1fr)) auto;gap:8px;margin-bottom:8px}
+@media(max-width:900px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters #libSearch{grid-column:1/-1}}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap}
+.empty{color:var(--muted);padding:20px;text-align:center;border:1px dashed var(--line);border-radius:12px}
+.sample{font-size:13px;color:var(--muted);margin:8px 0 0}
+.logoprev{display:flex;align-items:center;gap:12px;margin-top:6px}
+.prog{height:6px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:8px}.prog i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+@media(prefers-reduced-motion:no-preference){.paper,.slide{animation:rise .35s ease-out}@keyframes rise{from{opacity:0;transform:translateY(8px)}}}
+.q{position:relative}.rq{position:absolute;right:0;top:24px;width:26px;height:26px;padding:0;border-radius:50%;font-size:14px;line-height:1;opacity:.45;background:#fff;border:1px solid var(--line);cursor:pointer}.q:hover .rq,.rq:focus{opacity:1}.rq[disabled]{opacity:1;animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+@media print{.rq{display:none}}
+details.batch{margin-top:12px;border:1px dashed var(--line);border-radius:10px;padding:8px 10px}details.batch summary{cursor:pointer;font-weight:700}
+.chlbl{display:flex;justify-content:space-between;align-items:end;gap:8px}.chlbl button{padding:3px 8px;font-size:12px}
+#quizWrap{grid-column:1/-1;border-top:1px solid var(--line);padding-top:12px}
+/* Gemini edition: no Gmail / Drive connectors */
+#mailForm,#wGo,#wDrive,label:has(#driveOn){display:none!important}
+.share{grid-template-columns:minmax(0,1fr)}
+.btn{cursor:pointer}
+</style>
+<style id="paperCss"></style>
+</head>
+<body>
+<header class="top">
+  <div class="brandrow">
+    <span id="logoSlot"></span>
+    <div><h1 id="bName">Academy</h1><p id="bTag"></p></div>
+    <div class="cfgnote">Gemini edition. Runs with your own Gemini API key; library, requests and brand are saved in this browser.</div>
+  </div>
+  <nav aria-label="Sections">
+    <a href="#studio" data-v="studio">Studio</a>
+    <a href="#requests" data-v="requests">Teacher requests<span class="badge" id="newCount" hidden></span></a>
+    <a href="#library" data-v="library">Library</a>
+    <a href="#brand" data-v="brand">Brand</a>
+    <a href="#settings" data-v="settings">Settings</a>
+  </nav>
+</header>
+<main>
+<section class="view" id="v-studio">
+  <div class="studio">
+    <form class="panel" id="genForm" autocomplete="off">
+      <h2>Make content</h2>
+      <div class="preset"><select id="presetSel" aria-label="Presets"><option value="">Load a saved preset…</option></select><button type="button" id="presetDel" hidden title="Delete this preset">Delete</button></div>
+      <div class="row2">
+        <div><label for="fClass">Class</label><select id="fClass"></select></div>
+        <div><label for="fSubjectSel">Subject</label><select id="fSubjectSel"></select><input id="fSubject" value="Science" placeholder="Type the subject" aria-label="Subject name" required hidden style="margin-top:6px"></div>
+      </div>
+      <datalist id="subjects"><option>Mathematics<option>Science<option>English<option>Hindi<option>Social Science<option>EVS<option>Physics<option>Chemistry<option>Biology<option>Computer Science<option>Accountancy<option>Economics</datalist>
+      <div class="chlbl"><label for="fChapter">Chapter or topic</label><button type="button" id="chSuggest" title="Ask Gemini for this class and subject's NCERT chapter list">Chapter list</button></div>
+      <select id="fChapterSel" aria-label="Pick a chapter" hidden style="margin-bottom:6px"></select>
+      <input id="fChapter" value="Nutrition in Plants" required placeholder="Type the chapter or topic"><datalist id="chapters"></datalist>
+      <p class="hint" id="chHint" style="margin:4px 0 0" hidden></p>
+      <label>Type</label>
+      <div class="types" id="fType"></div>
+      <div id="optBox"></div>
+      <div class="row2">
+        <div><label for="fDiff">Level</label><select id="fDiff"><option>Easy</option><option selected>Medium</option><option>Challenging</option></select></div>
+        <div><label for="fLang">Language</label><select id="fLang"><option>English</option><option>Hindi</option><option>Bilingual (English + Hindi)</option></select></div>
+      </div>
+      <label for="fModel">Gemini model</label>
+      <select id="fModel"><option value="">Auto (recommended): the studio picks per task</option></select>
+      <p class="hint" style="margin:2px 0 0">Auto uses Gemini Flash models. If one is busy, the studio switches to another by itself. Change models on the Settings tab.</p>
+      <label for="fPhoto">Textbook photo (optional)</label>
+      <input id="fPhoto" type="file" accept="image/png,image/jpeg,image/webp" multiple>
+      <div class="photos" id="photoList"></div>
+      <p class="hint" id="photoHint" style="margin:4px 0 0">Add up to 3 photos of a textbook page and Gemini will base the content on them.</p>
+      <label>Instructions for Gemini</label>
+      <p class="hint" style="margin:0">Tap to turn on or off. × removes a suggestion.</p>
+      <div class="chips" id="chips"></div>
+      <div class="addchip"><input id="chipNew" placeholder="Add your own instruction" aria-label="New instruction"><button type="button" id="chipAdd">Add</button></div>
+      <label for="fNotes">Extra notes (optional)</label>
+      <textarea id="fNotes" placeholder="Anything else for this one only"></textarea>
+      <details class="batch" id="batchBox"><summary>Make several at once</summary>
+        <p class="hint" style="margin:4px 0 0">One chapter or topic per line (up to 7), e.g. a week of worksheets. Each uses the settings above and is saved to the library.</p>
+        <textarea id="batchList" placeholder="Fractions&#10;Decimals&#10;Data Handling"></textarea>
+        <button type="button" id="batchGo">Make all</button>
+        <div class="status" id="batchStatus" role="status"></div>
+      </details>
+      <div class="addchip" style="margin-top:12px"><input id="presetName" placeholder="Name these settings, e.g. Weekly maths test" aria-label="Preset name"><button type="button" id="presetSave">Save preset</button></div>
+      <button class="go wide" id="goBtn" type="submit">Generate</button>
+      <div class="prog" id="prog" hidden><i></i></div>
+      <div class="status" id="status" role="status"></div>
+      <p class="hint">Uses your own Gemini API key (Settings tab). Everything is saved in this browser on this computer.</p>
+    </form>
+    <div>
+      <div class="tools">
+        <span id="keyWrap" style="display:flex;gap:14px;flex-wrap:wrap"><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="showKey" checked> Answer key</label><label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="showSpace"> Leave space for answers</label></span>
+        <button type="button" id="saveLib">Save to library</button>
+        <label style="margin:0;display:flex;gap:6px;align-items:center;font-weight:600" title="When you save to the library, a PDF also goes into Google Drive: Studio folder › Class › Subject"><input type="checkbox" id="driveOn"> Also save PDF to Drive</label>
+        <button type="button" id="setBtn" hidden title="Copy with questions and options shuffled, for the next row of students">Make Set B</button>
+        <button type="button" id="pdfBtn" class="go">Download PDF</button>
+        <button type="button" id="pptBtn" hidden>Download PowerPoint</button>
+        <button type="button" id="shareBtn" aria-expanded="false">Share</button>
+      </div>
+      <p class="hint" style="margin:-4px 0 10px">Click any text on the sheet to fix it before you download or share.</p>
+      <div class="share" id="sharePanel" hidden>
+        <form id="mailForm" autocomplete="off">
+          <h3>Email the PDF</h3>
+          <p class="hint" style="margin:0">Sends from your Gmail through your Gemini Gmail connector.</p>
+          <label for="mTo">To</label><input id="mTo" type="email" placeholder="teacher@example.com" required>
+          <label for="mSub">Subject</label><input id="mSub">
+          <label for="mMsg">Message</label><textarea id="mMsg"></textarea>
+          <div class="tools" style="margin:10px 0 0"><button class="go" type="submit" id="mSend">Send email</button><button type="button" id="mDraft">Save as Gmail draft</button></div>
+          <div class="status" id="mStatus" role="status"></div>
+        </form>
+        <form id="waForm" autocomplete="off">
+          <h3>WhatsApp</h3>
+          <p class="hint" style="margin:0">WhatsApp links can only carry text, so the PDF is downloaded first and WhatsApp opens for you to attach it.</p>
+          <label for="wPhone">WhatsApp number (optional)</label><input id="wPhone" inputmode="tel" placeholder="98xxxxxxxx (India) or with country code">
+          <label for="wMsg">Message</label><textarea id="wMsg"></textarea>
+          <div class="tools" style="margin:10px 0 0"><button class="go" type="submit" id="wGo">Send as Drive link</button><button type="button" id="wDl">Download PDF + open WhatsApp</button></div>
+          <div class="tools" id="wLinks" hidden style="margin:8px 0 0"><a class="btn wa" id="wOpen" href="#" target="_blank" rel="noopener">Open WhatsApp</a><a class="btn" id="wDrive" href="#" target="_blank" rel="noopener">Open in Drive</a></div>
+          <div class="status" id="wStatus" role="status"></div>
+          <p class="hint">Press the button, then attach the downloaded PDF in the WhatsApp chat.</p>
+        </form>
+        <form id="quizWrap" autocomplete="off" hidden>
+          <h3>Online quiz for students</h3>
+          <p class="hint" style="margin:0">Makes one quiz file from the multiple choice, true/false, fill-in and one-word questions. Students open it in a phone browser, answer, and see their score at once. Other questions are left out because they need a teacher to mark.</p>
+          <label for="qPhone">Your WhatsApp number for scores (optional)</label><input id="qPhone" inputmode="tel" placeholder="98xxxxxxxx">
+          <div class="tools" style="margin:10px 0 0"><button class="go" type="submit" id="quizBtn">Download quiz file</button></div>
+          <div class="status" id="qStatus" role="status"></div>
+          <p class="hint">Send the file in your class WhatsApp group. Students tap it and open it in their browser (Chrome works best). With your number filled in, they get a button to send you their score. The answers are inside the file, so use it for practice, not for marked tests.</p>
+        </form>
+      </div>
+      <div class="sheetwrap"><div id="sheet"></div></div>
+      <div class="status" id="sheetStatus" role="status"></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-requests">
+  <div class="cols">
+    <form class="panel" id="reqForm" autocomplete="off">
+      <h2>New request</h2>
+      <p class="hint" style="margin:0">Fill this in to queue work for later; make it in the Studio. In this edition requests are saved in this browser only.</p>
+      <div class="row2">
+        <div><label for="rTeacher">Teacher name</label><input id="rTeacher" required></div>
+        <div><label for="rEmail">Email (optional)</label><input id="rEmail" type="email" placeholder="for sending it back"></div>
+      </div>
+      <div class="row2">
+        <div><label for="rClass">Class</label><select id="rClass"></select></div>
+        <div><label for="rSubjectSel">Subject</label><select id="rSubjectSel"></select><input id="rSubject" value="Mathematics" placeholder="Type the subject" aria-label="Subject name" required hidden style="margin-top:6px"></div>
+      </div>
+      <label for="rChapter">Chapter or topic</label><input id="rChapter" required>
+      <div class="row2">
+        <div><label for="rType">Type</label><select id="rType"></select></div>
+        <div><label for="rDue">Needed by</label><input id="rDue" type="date"></div>
+      </div>
+      <label for="rNotes">Notes</label><textarea id="rNotes"></textarea>
+      <button class="go wide" type="submit" id="reqBtn">Send request</button>
+      <div class="status" id="reqStatus" role="status"></div>
+    </form>
+    <div>
+      <h2 style="font-size:24px;margin-bottom:12px">Request queue</h2>
+      <div class="list" id="queue"><div class="empty">Loading requests…</div></div>
+    </div>
+  </div>
+</section>
+
+<section class="view" id="v-library">
+  <h2 style="font-size:24px;margin-bottom:12px">Library <span class="badge" id="libCount" style="font-size:16px;vertical-align:middle">0</span></h2>
+  <div class="filters">
+    <input id="libSearch" placeholder="Search chapter or title" aria-label="Search">
+    <select id="fCls" aria-label="Class"><option value="">All classes</option></select>
+    <select id="fSub" aria-label="Subject"><option value="">All subjects</option></select>
+    <select id="fTyp" aria-label="Type"><option value="">All types</option></select>
+    <select id="fWhen" aria-label="Date"><option value="">Any date</option><option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select>
+    <button type="button" id="fClear">Clear filters</button>
+  </div>
+  <p class="hint" id="libShown" style="margin:0 0 10px"></p>
+  <div class="list" id="lib"><div class="empty">Loading library…</div></div>
+</section>
+
+<section class="view" id="v-brand">
+  <div class="cols">
+    <form class="panel" id="brandForm" autocomplete="off">
+      <h2>Brand</h2>
+      <p class="hint" style="margin:0">Change these to rebrand the studio for another institute. Saved in this browser.</p>
+      <label for="bnName">Institute name</label><input id="bnName" required>
+      <div class="row2">
+        <div><label for="bnShort">Initials</label><input id="bnShort" maxlength="4"></div>
+        <div><label for="bnBoard">Board</label><input id="bnBoard"></div>
+      </div>
+      <label for="bnTag">Tagline</label><input id="bnTag">
+      <label for="bnFoot">Sheet footer</label><input id="bnFoot">
+      <div class="row2">
+        <div><label for="bnPrim">Main colour</label><input id="bnPrim" type="color"></div>
+        <div><label for="bnAcc">Accent colour</label><input id="bnAcc" type="color"></div>
+      </div>
+      <label for="bnLogo">Logo (PNG or JPG)</label><input id="bnLogo" type="file" accept="image/png,image/jpeg,image/webp">
+      <div class="logoprev"><span id="logoPrev"></span><button type="button" id="logoClear">Use initials instead</button></div>
+      <label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="bnWmOn"> Watermark on sheets</label>
+      <input id="bnWm" placeholder="Watermark text, e.g. institute name">
+      <button class="go wide" type="submit" id="brandSave">Save brand</button>
+      <div class="status" id="brandStatus" role="status"></div>
+    </form>
+    <div class="panel">
+      <h2>How rebranding works</h2>
+      <p>Every sheet, PDF, slide deck and email uses these settings. To show this to another institute, change the name, initials, colours and logo here and press Save. Nothing else needs to change.</p>
+      <p class="hint">Default values also live in one settings block at the top of the page's code.</p>
+    </div>
+  </div>
+</section>
+<section class="view" id="v-settings">
+  <div class="cols">
+    <form class="panel" id="gForm" autocomplete="off">
+      <h2>Gemini API key</h2>
+      <p class="hint" style="margin:0">Get a key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a>. It is kept only in this browser on this computer and is sent only to Google.</p>
+      <label for="gKey">API key</label>
+      <input id="gKey" type="password" placeholder="Paste your key here" autocomplete="off" spellcheck="false">
+      <div class="tools" style="margin:10px 0 0"><button class="go" type="submit" id="gSave">Save and test key</button><button type="button" id="gShow">Show</button><button type="button" id="gForget">Remove key</button></div>
+      <div class="status" id="gStatus" role="status"></div>
+      <h2 style="margin-top:18px">Models used by Auto</h2>
+      <p class="hint" style="margin:0">Testing the key loads every model your key can use into these lists.</p>
+      <label for="gT_quick">Quick jobs (chapter lists)</label><select id="gT_quick"></select>
+      <label for="gT_default">Most sheets, slides and notes</label><select id="gT_default"></select>
+      <label for="gT_complex">Question papers and labelled drawings</label><select id="gT_complex"></select>
+      <button type="button" class="wide" id="gSaveT">Save models</button>
+      <div class="status" id="gTStatus" role="status"></div>
+    </form>
+    <div class="panel">
+      <h2>How this edition works</h2>
+      <p>This is the Gemini edition of the Content Studio. It is a single file on your computer: open it in Chrome or Edge, with internet on.</p>
+      <p>Your library, presets, teacher requests and brand are saved in this browser. Use the same browser each time, and keep a backup.</p>
+      <p>Gemini usage counts against the free tier or the billing of the Google account that owns the key. If you hit a limit, pick a lighter model above.</p>
+      <p class="hint">Email and Google Drive sharing from the claude.ai version aren't in this edition. Use Download PDF, or Share › Download PDF + open WhatsApp.</p>
+      <div class="tools" style="margin-top:14px"><button type="button" id="gBackup">Download backup</button><label class="btn" style="margin:0" for="gRestore">Restore backup</label><input id="gRestore" type="file" accept="application/json,.json" hidden></div>
+      <div class="status" id="gBStatus" role="status"></div>
+    </div>
+  </div>
+</section>
+</main>
+<script>
+/* ===== Gemini edition adapter: stands in for the claude.ai artifact runtime =====
+   sample    -> Google Gemini API (your own key, stored in this browser only)
+   db        -> this browser's localStorage
+   downloads -> normal browser downloads
+   mcp       -> not available (no Gmail / Drive connectors) */
+(() => {
+const KEY = "tcs_gemini_key", CFG = "tcs_gemini_models", NS = "tcs_db:";
+const DEF = {quick: "gemini-flash-lite-latest", default: "gemini-flash-latest", complex: "gemini-flash-latest"};
+const FALLBACK = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+const getList = () => { try{ return JSON.parse(localStorage.getItem("tcs_gemini_list") || "[]"); }catch{ return []; } };
+const API = "https://generativelanguage.googleapis.com/v1beta";
+const ls = {
+  get(k){ try{ return localStorage.getItem(k); }catch{ return null; } },
+  set(k, v){ try{ localStorage.setItem(k, v); }catch{ throw {code: "quota_exceeded"}; } },
+  del(k){ try{ localStorage.removeItem(k); }catch{} }
+};
+const getKey = () => (ls.get(KEY) || "").trim();
+const tiers = () => { try{ return {...DEF, ...JSON.parse(ls.get(CFG) || "{}")}; }catch{ return {...DEF}; } };
+const toB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+
+/* ---------- Gemini ---------- */
+async function call(model, body, onText){
+  let res;
+  try{
+    res = await fetch(`${API}/models/${encodeURIComponent(model)}:streamGenerateContent?alt=sse`, {
+      method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": getKey()}, body: JSON.stringify(body)});
+  }catch{ throw {code: "network"}; }
+  if (!res.ok){
+    let msg = ""; try{ msg = (await res.json())?.error?.message || ""; }catch{}
+    const code = res.status === 429 ? "rate_limited" : res.status === 404 ? "model_not_found" : res.status === 503 || /high demand|overloaded|unavailable/i.test(msg) ? "busy"
+      : /api key|api_key|unauthenticated|permission/i.test(msg) || res.status === 401 || res.status === 403 ? "bad_key" : "http_" + res.status;
+    throw {code, message: msg};
+  }
+  const rd = res.body.getReader(), dec = new TextDecoder(); let buf = "", text = "", finish = "";
+  for (;;){
+    const {done, value} = await rd.read(); if (done) break;
+    buf += dec.decode(value, {stream: true});
+    let i;
+    while ((i = buf.indexOf("\n")) >= 0){
+      const line = buf.slice(0, i).trim(); buf = buf.slice(i + 1);
+      if (!line.startsWith("data:")) continue;
+      let j; try{ j = JSON.parse(line.slice(5)); }catch{ continue; }
+      if (j.error) throw {code: "http_err", message: j.error.message};
+      if (j.promptFeedback?.blockReason) throw {code: "blocked", message: j.promptFeedback.blockReason};
+      const c = j.candidates?.[0];
+      for (const p of c?.content?.parts || []) if (p.text && !p.thought) text += p.text;
+      if (c?.finishReason) finish = c.finishReason;
+      try{ onText?.({text}); }catch{}
+    }
+  }
+  return {text, finish};
+}
+async function sample(prompt, opts = {}){
+  if (!getKey()){ location.hash = "settings"; throw {code: "no_key"}; }
+  const t = tiers(); let model = opts.model || t[opts.modelTier] || t.default;
+  const parts = [{text: String(prompt)}];
+  for (const b of opts.images || []) parts.push({inline_data: {mime_type: b.type || "image/jpeg", data: await toB64(b)}});
+  const body = {contents: [{role: "user", parts}], generationConfig: {responseMimeType: "application/json", maxOutputTokens: 32768, temperature: 0.7}};
+  try{ opts.onText?.({text: ""}); }catch{}
+  /* Fallback chain: the chosen model first, then the other tiers, then the most widely available Flash models.
+     Busy (503), quota (429), missing (404) or server errors move on to the next model. */
+  const avail = getList();
+  const chain = [...new Set([model, t.default, t.quick, ...FALLBACK, ...avail.filter(n => /flash/.test(n) && !/preview|exp/.test(n))])]
+    .filter(n => n && (!avail.length || avail.includes(n) || /-latest$/.test(n)));
+  if (!chain.includes(model)) chain.unshift(model);
+  let r, lastErr;
+  for (let i = 0; i < chain.length && i < 6; i++){
+    model = chain[i];
+    try{ r = await call(model, body, opts.onText); break; }
+    catch(e){
+      lastErr = e;
+      const retry = ["rate_limited", "model_not_found", "busy", "http_500", "http_502", "http_504", "http_err"].includes(e.code);
+      if (!retry || i === chain.length - 1) throw e;
+      const st = document.querySelector("#status"); if (st) st.textContent = `${model} is busy, trying ${chain[i + 1]}…`;
+      await new Promise(ok => setTimeout(ok, 600));
+    }
+  }
+  if (!r) throw lastErr || {code: "busy"};
+  if (/SAFETY|RECITATION|BLOCKLIST|PROHIBITED/.test(r.finish)) throw {code: "blocked", message: r.finish};
+  return {text: r.text, truncated: r.finish === "MAX_TOKENS", modelApplied: model};
+}
+sample.limits = async () => ({images: true});
+
+/* ---------- local database (Firestore-style subset the studio uses) ---------- */
+const subs = {};
+const read = col => { try{ return JSON.parse(ls.get(NS + col) || "{}"); }catch{ return {}; } };
+const write = (col, obj) => { ls.set(NS + col, JSON.stringify(obj)); (subs[col] || new Set()).forEach(f => { try{ f(); }catch{} }); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const clone = v => v === undefined ? undefined : JSON.parse(JSON.stringify(v));
+const meta = {hasPendingWrites: false, fromCache: false};
+const listen = (col, f) => { (subs[col] ||= new Set()).add(f); setTimeout(f, 0); return () => subs[col].delete(f); };
+function docRef(col, id){
+  return {
+    id,
+    async get(){ const d = read(col)[id]; return {exists: d !== undefined, data: () => clone(d), metadata: meta}; },
+    async set(v){ const o = read(col); o[id] = clone(v); write(col, o); },
+    async update(v){ const o = read(col); o[id] = {...(o[id] || {}), ...clone(v)}; write(col, o); },
+    async delete(){ const o = read(col); delete o[id]; write(col, o); },
+    onSnapshot(cb){ let last = "\u0000"; return listen(col, () => { const d = read(col)[id]; const s = JSON.stringify(d); if (s === last) return; last = s; cb({exists: d !== undefined, data: () => clone(d), metadata: meta}); }); }
+  };
+}
+function query(col, field, dir, n){
+  return {
+    orderBy(f, d){ return query(col, f, d, n); },
+    limit(k){ return query(col, field, dir, k); },
+    onSnapshot(cb){ return listen(col, () => {
+      let rows = Object.entries(read(col)).map(([id, v]) => ({id, v, data: () => clone(v)}));
+      if (field) rows.sort((a, b) => { const x = a.v?.[field], y = b.v?.[field]; return (x > y ? 1 : x < y ? -1 : 0) * (dir === "desc" ? -1 : 1); });
+      if (n) rows = rows.slice(0, n);
+      cb({docs: rows, metadata: meta});
+    }); }
+  };
+}
+const db = {
+  doc(path){ const i = path.indexOf("/"); return docRef(path.slice(0, i), path.slice(i + 1)); },
+  collection(col){ return {...query(col), doc: id => docRef(col, id || uid()), async add(v){ const r = docRef(col, uid()); await r.set(v); return r; }}; }
+};
+
+/* ---------- downloads ---------- */
+const downloads = {
+  async save({filename, data}){
+    const u = URL.createObjectURL(data); const a = document.createElement("a");
+    a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(u), 5000);
+  }
+};
+
+window.claude = {use: async n => ({sample, db, downloads})[n] ?? null};
+window.TCS_GEMINI = {
+  API, DEF, NS, getKey, tiers, downloads,
+  setKey: k => k ? ls.set(KEY, k) : ls.del(KEY),
+  setTiers: t => ls.set(CFG, JSON.stringify(t)),
+  getList: () => { try{ return JSON.parse(ls.get("tcs_gemini_list") || "[]"); }catch{ return []; } },
+  setList: l => ls.set("tcs_gemini_list", JSON.stringify(l)),
+  backup: () => { const out = {}; try{ for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k.startsWith(NS)) out[k] = localStorage.getItem(k); } }catch{} return out; },
+  restore: obj => { for (const [k, v] of Object.entries(obj || {})) if (k.startsWith(NS) && typeof v === "string") ls.set(k, v); }
+};
+})();
+</script>
+<script>
+{
+/* ===== DEFAULT BRAND: edit here, or use the Brand tab (saved for everyone) ===== */
+const DEFAULT_BRAND = {
+  name: "Brain Veda Academy",
+  short: "BV",
+  tagline: "Content Studio · Classes 1 to 12",
+  board: "CBSE / NCERT",
+  primary: "#14365c",
+  accent: "#f29f05",
+  footer: "Prepared by Brain Veda Academy",
+  logo: "",
+  wmOn: false,
+  wm: "Brain Veda Academy"
+};
+/* ============================================================================ */
+let BRAND = {...DEFAULT_BRAND};
+
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TYPES = [["worksheet","Worksheet"],["paper","Question paper"],["cheatsheet","Cheat sheet"],["notes","Revision notes"],["explainer","Explainer"],["diagram","Diagram"],["mindmap","Mind map"],["flashcards","Flashcards"],["slides","Slides"],["lessonplan","Lesson plan"]];
+const TYPE_NAME = Object.fromEntries(TYPES);
+const DIAGRAMS = [["flowchart","Flowchart (steps, decisions)"],["cycle","Cycle"],["timeline","Timeline"],["concept","Concept map"],["hierarchy","Tree / classification"],["labelled","Labelled picture"]];
+const DIAG_NAME = Object.fromEntries(DIAGRAMS);
+const PAL = ["#14365c","#c2410c","#047857","#7c3aed","#b91c1c","#0369a1","#a16207"];
+const hexOk = h => /^#[0-9a-f]{6}$/i.test(h||"");
+const imgOk = u => /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(u||"");
+
+/* ---------- lazy libraries (pinned) ---------- */
+const LIBS = {
+  mermaid: "https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js",
+  h2c: "https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js",
+  jspdf: "https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js",
+  pptx: "https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"
+};
+const loaded = {};
+const lib = k => loaded[k] ||= new Promise((ok, no) => { const s = document.createElement("script"); s.src = LIBS[k]; s.onload = ok; s.onerror = () => { delete loaded[k]; no(new Error("lib")); }; document.head.appendChild(s); });
+let mermaidReady = null;
+const getMermaid = () => mermaidReady ||= lib("mermaid").then(() => { window.mermaid.initialize({startOnLoad:false, securityLevel:"strict", theme:"base", htmlLabels:false,
+  themeVariables:{primaryColor:"#e8eef6", primaryBorderColor:BRAND.primary, lineColor:BRAND.primary, primaryTextColor:"#1b2430", fontFamily:"Mukta, sans-serif", fontSize:"18px", cScale0:BRAND.primary, cScale1:"#c2410c", cScale2:"#047857", cScale3:"#7c3aed", cScale4:"#0369a1", cScaleLabel0:"#ffffff", cScaleLabel1:"#ffffff", cScaleLabel2:"#ffffff", cScaleLabel3:"#ffffff", cScaleLabel4:"#ffffff"},
+  flowchart:{htmlLabels:false, curve:"basis", nodeSpacing:40, rankSpacing:55, padding:14}, timeline:{disableMulticolor:false}}); return window.mermaid; });
+
+/* ---------- brand application ---------- */
+const logoHtml = size => imgOk(BRAND.logo) ? `<img class="lg" src="${BRAND.logo}" width="${size}" height="${size}" alt="" style="width:${size}px;height:${size}px;border-radius:50%;object-fit:contain;background:#fff">`
+  : `<svg viewBox="0 0 52 52" width="${size}" height="${size}" aria-hidden="true"><circle cx="26" cy="26" r="25" fill="${BRAND.accent}"/><circle cx="26" cy="26" r="19" fill="none" stroke="#fff" stroke-width="2" opacity=".7"/><text x="26" y="33" text-anchor="middle" font-family="Baloo 2,sans-serif" font-weight="700" font-size="${BRAND.short.length > 2 ? 15 : 20}" fill="#14202e">${esc(BRAND.short)}</text></svg>`;
+const paperCss = () => `
+.paper{position:relative;overflow:hidden;background:#fffdf8;color:#1b2430;max-width:820px;margin:0 auto;padding:40px 46px;border-radius:6px;box-shadow:0 10px 30px rgba(0,0,0,.18);font:15.5px/1.55 Mukta,system-ui,sans-serif}
+.paper h1,.paper h2,.paper h3,.slide h2,.slide h3{font-family:"Baloo 2",Mukta,sans-serif;line-height:1.15;margin:0}
+.wm{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;font:700 72px "Baloo 2",sans-serif;color:${BRAND.primary};opacity:.06;transform:rotate(-30deg);white-space:nowrap}
+.ph{display:flex;align-items:center;gap:14px;border-bottom:3px solid ${BRAND.primary};padding-bottom:12px}
+.ph .nm{font-family:"Baloo 2",sans-serif;font-weight:700;font-size:20px;color:${BRAND.primary};line-height:1.1}
+.ph .meta{font-size:13px;color:#5a6878}
+.ph .fill{margin-left:auto;font-size:13px;color:#5a6878;text-align:right;line-height:2}
+.ptitle{font-size:28px;color:${BRAND.primary};margin:18px 0 4px!important}
+.pinst{color:#4a5563;margin:0 0 12px}
+.marks{display:flex;justify-content:space-between;font-weight:600;margin:6px 0 8px;color:${BRAND.primary}}
+.gi{margin:0 0 8px;padding-left:20px;font-size:14.5px;color:#374151}
+.bp{width:100%;border-collapse:collapse;font-size:13.5px;margin:6px 0 4px}.bp th,.bp td{border:1px solid #d6dce4;padding:4px 8px;text-align:left}.bp td.n,.bp th.n{text-align:right}.bp th{background:#eef3f9}
+.psec{margin-top:18px}
+.psec h3{font-size:18px;background:${BRAND.primary};color:#fff;display:inline-block;padding:2px 12px;border-radius:6px;margin-bottom:4px}
+.snote{font-size:13.5px;color:#5a6878;margin:0 0 4px}
+.q{display:grid;grid-template-columns:30px minmax(0,1fr) 34px;gap:6px;padding:6px 0;break-inside:avoid}
+.q .n{font-weight:600;color:${BRAND.primary}}.q .m{font-size:12px;color:#7a8594;text-align:right}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 18px;margin-top:2px}
+.lines{border-bottom:1px dashed #b9c1cc;height:26px}
+.nospace .space{display:none}
+.tf{font-size:13.5px;color:#5a6878;margin-top:2px}
+.mt{border-collapse:collapse;margin-top:6px;font-size:14.5px;width:100%;max-width:520px}.mt th,.mt td{border:1px solid #d6dce4;padding:4px 10px;text-align:left}.mt th{background:#eef3f9}
+.key{margin-top:28px;border-top:2px dashed ${BRAND.accent};padding-top:14px}
+.key h2{font-size:20px;color:${BRAND.primary};margin-bottom:6px}
+.key ol{margin:0;padding-left:22px}.key li{margin-bottom:2px}
+.nt{margin-top:14px;break-inside:avoid}.nt h3{font-size:18px;color:${BRAND.primary};border-bottom:2px solid ${BRAND.accent};display:inline-block;margin-bottom:4px}.nt ul,.nt ol{margin:0;padding-left:20px}
+.kt2{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,1fr);gap:2px 14px;margin:6px 0 0}.kt2 dt{font-weight:600}.kt2 dd{margin:0}
+.fc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;margin-top:10px}
+.card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:1.5px dashed #9aa4b1;min-height:118px;break-inside:avoid}
+.card .fr{padding:12px;font-weight:600;color:${BRAND.primary};border-right:1px dotted #c3cad3;position:relative;display:flex;align-items:center}
+.card .bk{padding:12px;font-size:14px;display:flex;align-items:center;background:#fbf7ee}
+.card .cn{position:absolute;top:4px;left:6px;font-size:11px;color:#9aa4b1}
+.lp td{vertical-align:top}.lp{margin:12px 0}
+.cs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.cs .b{border:1.5px solid #d6dce4;border-radius:10px;padding:10px 12px;break-inside:avoid}
+.cs .b h3{font-size:17px;color:${BRAND.primary};margin-bottom:4px}
+.cs ul{margin:0;padding-left:18px}
+.fx{background:#fff4dc;border-left:4px solid ${BRAND.accent};padding:4px 8px;margin-top:6px;font-weight:600}
+.rem{margin-top:14px;background:#eef3f9;border-radius:10px;padding:10px 14px}
+.hook{font-size:17px;background:#fff4dc;border-radius:10px;padding:10px 14px;margin:10px 0}
+.ex h3{font-size:19px;color:${BRAND.primary};margin:16px 0 4px}
+.ex p{margin:0 0 6px}
+.fig{margin:8px 0}.fig svg{width:100%;height:auto;display:block;max-height:900px}
+.cap{color:#4a5563;font-size:14px;text-align:center;margin:4px 0 10px}
+.notes{margin:8px 0 0;padding-left:20px}
+.pf{margin-top:26px;border-top:1px solid #d6dce4;padding-top:8px;font-size:12px;color:#7a8594;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.hidekey .key{display:none}
+[contenteditable=true]:focus{outline:2px dashed ${BRAND.accent};outline-offset:2px}
+.deck{display:grid;gap:18px;max-width:900px;margin:0 auto}
+.slide{position:relative;overflow:hidden;aspect-ratio:16/9;background:#fff;color:#1b2430;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:4.2% 5.5% 3.5%;display:flex;flex-direction:column;font-family:Mukta,sans-serif;container-type:inline-size}
+.slide .sb{position:absolute;left:0;top:0;bottom:0;width:1.4%;background:${BRAND.primary}}
+.slide .sh{display:flex;align-items:center;gap:1.2cqw;font-size:1.7cqw;color:#5a6878;margin-bottom:2cqw}
+.slide .sh svg,.slide .sh img{width:3.6cqw!important;height:3.6cqw!important}
+.slide .sh .pg{margin-left:auto}
+.slide h2{font-size:4.4cqw;color:${BRAND.primary};margin-bottom:2cqw}
+.slide ul{margin:0;padding-left:3cqw;font-size:2.6cqw;line-height:1.45}
+.slide li{margin-bottom:.8cqw}
+.slide.cover{background:${BRAND.primary};color:#fff;justify-content:center}
+.slide.cover h2{color:#fff;font-size:6cqw}.slide.cover p{font-size:2.6cqw;opacity:.85;margin:1cqw 0 0}
+.slide.cover .sb{background:${BRAND.accent}}
+.slide .flow{display:flex;align-items:center;gap:1.2cqw;flex-wrap:wrap;margin-top:auto}
+.slide .flow span{background:${BRAND.primary};color:#fff;border-radius:1.2cqw;padding:1cqw 1.6cqw;font-size:2cqw;font-weight:600}
+.slide .flow b{color:${BRAND.accent};font-size:2.4cqw}
+.slide .kt{margin-top:auto;background:#fff4dc;border-left:.8cqw solid ${BRAND.accent};padding:1.2cqw 1.8cqw;font-size:2.2cqw}
+.slide .sn{display:none}
+@media(max-width:600px){.paper{padding:22px 18px}.cs,.opts,.fc{grid-template-columns:minmax(0,1fr)}}`;
+function applyBrand(){
+  if (!hexOk(BRAND.primary)) BRAND.primary = DEFAULT_BRAND.primary;
+  if (!hexOk(BRAND.accent)) BRAND.accent = DEFAULT_BRAND.accent;
+  document.documentElement.style.setProperty("--brand", BRAND.primary);
+  document.documentElement.style.setProperty("--accent", BRAND.accent);
+  $("#bName").textContent = BRAND.name; $("#bTag").textContent = BRAND.tagline;
+  $("#logoSlot").innerHTML = logoHtml(52);
+  $("#paperCss").textContent = paperCss();
+  document.title = BRAND.short + " Content Studio";
+  mermaidReady = null;
+  if (current) renderSheet(current.req, current.data);
+}
+/* ---------- form setup ---------- */
+const classOpts = Array.from({length:12},(_, i)=>`<option value="${i+1}">Class ${i+1}</option>`).join("");
+$("#fClass").innerHTML = classOpts; $("#fClass").value = "7"; $("#rClass").innerHTML = classOpts;
+$("#fType").innerHTML = TYPES.map(([v,n],i)=>`<label><input type="radio" name="type" value="${v}" ${i?"":"checked"}>${n}</label>`).join("");
+$("#rType").innerHTML = TYPES.map(([v,n])=>`<option value="${v}">${n}</option>`).join("");
+const SUBJECTS = ["Mathematics","Science","English","Hindi","Social Science","EVS","Sanskrit","Computer Science","Physics","Chemistry","Biology","Accountancy","Business Studies","Economics","History","Geography","Political Science"];
+const subjNorm = v => { const t = String(v||"").trim(); return /^maths?$/i.test(t) ? "Mathematics" : t; };
+function setSubj(inp, v){
+  const sel = $(inp + "Sel"), val = subjNorm(v), hit = SUBJECTS.find(s => s.toLowerCase() === val.toLowerCase());
+  sel.value = hit || "__other"; $(inp).value = hit || val; $(inp).hidden = !!hit;
+}
+for (const inp of ["#fSubject","#rSubject"]){
+  const sel = $(inp + "Sel");
+  sel.innerHTML = SUBJECTS.map(s => `<option value="${s}">${s}</option>`).join("") + `<option value="__other">Other (type it)</option>`;
+  sel.addEventListener("change", () => {
+    const other = sel.value === "__other"; $(inp).hidden = !other; $(inp).value = other ? "" : sel.value;
+    if (other) $(inp).focus(); $(inp).dispatchEvent(new Event("change"));
+  });
+  setSubj(inp, $(inp).value);
+}
+const curType = () => document.querySelector('input[name=type]:checked').value;
+const QKINDS = [["mcq","Multiple choice",1],["fill","Fill in the blanks",1],["tf","True / False",1],["oneword","One-word answer",0],["short","Short answer",1],["long","Long answer",0],["match","Match the following",0],["ar","Assertion-reason",0],["case","Case / passage based",0],["diagram","Diagram / picture based",0]];
+const QK_NAME = Object.fromEntries(QKINDS.map(k => [k[0], k[1]]));
+const OPTS = {
+  worksheet: `<label>Question types</label><div class="types" id="oKinds">${QKINDS.map(([v,n,on])=>`<label><input type="checkbox" value="${v}" ${on?"checked":""}>${n}</label>`).join("")}</div>
+<label for="oMix">Difficulty mix</label><select id="oMix"><option value="">All at the chosen level</option><option value="Easy 40%, Medium 40%, Hard 20%">Easy 40 · Medium 40 · Hard 20</option><option value="Easy 20%, Medium 50%, Hard 30%" selected>Easy 20 · Medium 50 · Hard 30</option><option value="Easy 10%, Medium 40%, Hard 50%">Easy 10 · Medium 40 · Hard 50</option></select>
+    <label for="oCount">Questions</label><select id="oCount">${Array.from({length:10},(_,i)=>(i+1)*5).map(n=>`<option ${n===15?"selected":""}>${n}</option>`).join("")}</select>`,
+  paper: `<label for="oMix">Difficulty mix</label><select id="oMix"><option value="">All at the chosen level</option><option value="Easy 40%, Medium 40%, Hard 20%">Easy 40 · Medium 40 · Hard 20</option><option value="Easy 20%, Medium 50%, Hard 30%" selected>Easy 20 · Medium 50 · Hard 30</option><option value="Easy 10%, Medium 40%, Hard 50%">Easy 10 · Medium 40 · Hard 50</option></select><label for="oMarks">Total marks</label><select id="oMarks"><option value="20">20 marks (45 minutes)</option><option value="40" selected>40 marks (1½ hours)</option><option value="80">80 marks (3 hours)</option></select>`,
+  diagram: `<label for="oStyle">Diagram style</label><select id="oStyle">${DIAGRAMS.map(([v,n])=>`<option value="${v}">${n}</option>`).join("")}</select>`,
+  flashcards: `<label for="oCards">Number of cards</label><select id="oCards"><option>12</option><option selected>16</option><option>20</option><option>24</option></select>`,
+  lessonplan: `<label for="oMins">Lesson length</label><select id="oMins"><option>35</option><option selected>40</option><option>45</option><option>60</option></select>`,
+  slides: `<label for="oSlides">Number of slides</label><select id="oSlides"><option>6</option><option selected>8</option><option>10</option><option>12</option></select>`
+};
+function syncType(){
+  const t = curType();
+  $("#optBox").innerHTML = OPTS[t] || "";
+  renderChips();
+}
+$("#fType").addEventListener("change", syncType);
+
+/* ---------- instruction chips ---------- */
+const CHIP_DEFAULTS = {
+  worksheet: ["Include 2 HOTS questions","Use real-life Indian examples","Go from easy to hard","Add one diagram-based question","Keep sentences short"],
+  paper: ["Include competency-based questions","Include assertion-reason questions","Include one case-based question","Give internal choice in long answers","Add a marking scheme"],
+  cheatsheet: ["Highlight key definitions","Add memory tricks","List common mistakes","Include important formulas"],
+  explainer: ["Start with a short story","Use everyday Indian examples","Use very simple words","End with a fun fact"],
+  diagram: ["Keep labels short","Show the steps in order","Use the textbook's terms"],
+  mindmap: ["Keywords only","Add an example under each branch"],
+  slides: ["One idea per slide","Start with a hook question","End with a 3-question quiz","Add teacher notes for each slide"],
+  notes: ["Bullet points only","Highlight key terms","Add 3 likely exam questions","Include a quick summary box"],
+  flashcards: ["Short answers on the back","Include definitions","Include formulas","Add one example per card"],
+  lessonplan: ["Include a warm-up activity","Add group work","Use low-cost teaching aids","Add homework"]
+};
+let chipState = {}; // {type:[{t,on}]}
+const chipsFor = t => chipState[t] ||= CHIP_DEFAULTS[t].map((c,i)=>({t:c, on:i<2}));
+function renderChips(){
+  const list = chipsFor(curType());
+  $("#chips").innerHTML = list.length ? list.map((c,i)=>`<span class="chip ${c.on?"on":""}" role="checkbox" aria-checked="${c.on}" tabindex="0" data-i="${i}">${esc(c.t)}<button type="button" class="x" data-x="${i}" aria-label="Remove ${esc(c.t)}">×</button></span>`).join("")
+    : `<span class="hint">No instructions. Add one below.</span>`;
+}
+let chipSaving = Promise.resolve();
+function saveChips(){ if (!db) return; const snap = JSON.parse(JSON.stringify(chipState)); chipSaving = chipSaving.then(() => db.doc("config/chips").set({types: snap})).catch(()=>{}); }
+$("#chips").addEventListener("click", e => {
+  const list = chipsFor(curType()); const x = e.target.closest("[data-x]");
+  if (x){ list.splice(+x.dataset.x, 1); renderChips(); saveChips(); return; }
+  const c = e.target.closest(".chip"); if (!c) return;
+  list[+c.dataset.i].on = !list[+c.dataset.i].on; renderChips(); saveChips();
+});
+$("#chips").addEventListener("keydown", e => { if ((e.key === " " || e.key === "Enter") && e.target.classList.contains("chip")){ e.preventDefault(); e.target.click(); } });
+const addChip = () => { const v = $("#chipNew").value.trim().slice(0,120); if (!v) return; chipsFor(curType()).push({t:v, on:true}); $("#chipNew").value = ""; renderChips(); saveChips(); };
+$("#chipAdd").addEventListener("click", addChip);
+$("#chipNew").addEventListener("keydown", e => { if (e.key === "Enter"){ e.preventDefault(); addChip(); } });
+
+/* ---------- textbook photos ---------- */
+let photos = [];
+async function shrink(file, max = 1600, q = .85){
+  const bmp = await createImageBitmap(file); const s = Math.min(1, max / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return new Promise(r => c.toBlob(r, "image/jpeg", q));
+}
+$("#fPhoto").addEventListener("change", async e => {
+  const files = [...e.target.files].slice(0,3); photos = [];
+  for (const f of files){ try{ photos.push({name:f.name, blob: await shrink(f)}); }catch{} }
+  $("#photoList").innerHTML = photos.map(p=>`<span>${esc(p.name)}</span>`).join("") + (photos.length ? ` <button type="button" id="photoClear" style="min-height:30px;padding:2px 10px">Remove</button>` : "");
+});
+$("#photoList").addEventListener("click", e => { if (e.target.id === "photoClear"){ photos = []; $("#fPhoto").value = ""; $("#photoList").innerHTML = ""; } });
+
+/* ---------- prompts ---------- */
+const PAPER_PLANS = {
+  20: {time:"45 minutes", parts:[[["A","Multiple choice",5,1],["B","Very short answer",3,2],["C","Short answer",3,3]]]},
+  40: {time:"1½ hours", parts:[[["A","Multiple choice and assertion-reason",10,1],["B","Very short answer",5,2],["C","Short answer",4,3],["D","Case-based",2,4]]]},
+  80: {time:"3 hours", parts:[[["A","Multiple choice and assertion-reason",20,1],["B","Very short answer",5,2],["C","Short answer",6,3]],[["D","Long answer",4,5],["E","Case-based (with sub-parts)",3,4]]]}
+};
+const SCHEMA = {
+  worksheet: (r,n,avoid) => `{"title":"","instructions":"","sections":[{"heading":"Section A: Multiple choice","kind":"mcq","questions":[{"q":"","options":["","","",""],"answer":"","marks":1}]}]}
+Make exactly ${n} questions in total, with one section for each of these question types, in this order: ${(r.kinds||["mcq","fill","short"]).map(k => QK_NAME[k]).join(", ")}. Use no other types. Set each section's "kind" to one of: ${(r.kinds||["mcq","fill","short"]).join(", ")}.
+"options" only for mcq and ar (4 options each, without (a)/(b) labels). For "match" questions, put the pairs in "pairs":[["left","right"]] (4 to 6 pairs, correctly matched) and an instruction in "q". For "tf", "q" is a statement. For "fill", use ________ for the blank. For "case", put the passage and sub-parts in "q". For "diagram", describe the diagram in words in "q". Every question has a correct, concise "answer".${avoid ? "\nThese questions already exist; write different ones and continue the same section headings:\n" + avoid : ""}`,
+  paper: (r,part) => `{"title":"","generalInstructions":[""],"sections":[{"heading":"Section A","note":"","questions":[{"q":"","options":[],"answer":"","marks":1}]}]}
+This is a CBSE-style question paper. The full paper has: ${(PAPER_PLANS[r.marks]||PAPER_PLANS[40]).parts.flat().map(([s,k,n,m])=>`Section ${s} (${k}, ${n} × ${m} mark${m>1?"s":""})`).join("; ")}. Write exactly these sections now${PAPER_PLANS[r.marks]?.parts.length > 1 ? " (the others are written separately)" : ""}:
+${part.map(([s,k,n,m])=>`- Section ${s}: ${k}, ${n} questions of ${m} mark${m>1?"s":""} each`).join("\n")}
+"note" says what the section contains. Only multiple choice and assertion-reason questions have 4 "options", without (a)/(b) labels. Case-based questions put the passage and sub-parts in "q". "answer" is the model answer or marking points.${r.marks==80 && part[0][0]==="D" ? ' Set "generalInstructions" to [].' : " Give 4 to 6 general instructions that describe the full paper."}`,
+  cheatsheet: () => `{"title":"","blocks":[{"heading":"","points":["",""],"formula":""}],"remember":["",""]}
+6 to 8 blocks, 3 to 5 crisp points each. "formula" is optional: a key formula, equation or rule, else "".`,
+  explainer: () => `{"title":"","hook":"","sections":[{"heading":"","body":""}],"example":{"heading":"","body":""},"check":[{"q":"","a":""}],"summary":""}
+A one-line real-life hook, 3 to 5 sections of 60 to 110 words, one worked or everyday example, 3 quick check questions with answers, a 2-sentence summary.`,
+  mindmap: () => `{"title":"","center":"","branches":[{"label":"","children":["",""]}]}
+5 or 6 branches, each with 2 to 4 children. Every label at most 4 words.`,
+  notes: () => `{"title":"","sections":[{"heading":"","points":["",""]}],"keyTerms":[{"term":"","meaning":""}],"examQs":[""],"summary":""}
+4 to 7 sections of 3 to 6 crisp revision points. 5 to 10 key terms. "examQs" are likely exam questions (only if asked, else []). A 2 to 3 sentence summary.`,
+  flashcards: r => `{"title":"","cards":[{"front":"","back":""}]}
+Exactly ${r.cards || 16} cards. "front" is a question, term or prompt (at most 12 words); "back" is the answer (at most 25 words).`,
+  lessonplan: r => `{"title":"","duration":"${r.mins || 40} minutes","objectives":[""],"materials":[""],"steps":[{"phase":"","minutes":5,"activity":""}],"assessment":[""],"homework":"","differentiation":""}
+A practical ${r.mins || 40}-minute lesson for an Indian tuition classroom. 3 to 4 objectives starting with a verb. 4 to 7 steps whose minutes add up to ${r.mins || 40}. "differentiation" says how to help weaker and stronger students.`,
+  slides: r => `{"title":"","subtitle":"","slides":[{"title":"","bullets":["",""],"notes":"","flow":[],"keyterm":{"term":"","meaning":""}}]}
+Exactly ${r.slides} content slides (the cover is separate). 3 to 5 short bullets each, at most 12 words per bullet. "flow" is an optional list of 3 to 5 short steps for a process slide, else []. "keyterm" is optional, else empty strings. "notes" are what the teacher says.`,
+  diagram: r => ({
+    cycle: `{"title":"","kind":"cycle","caption":"","nodes":[{"label":"","note":""}]}
+4 to 8 stages in order. "label" at most 3 words; "note" one short line.`,
+    labelled: `{"title":"","caption":"","svg":"","parts":[{"label":"","fact":""}]}
+"svg" is a clean, flat, textbook-style labelled drawing as one SVG string: <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg">. Use only g, path, circle, ellipse, rect, line, polyline, polygon, text, tspan, defs, marker, linearGradient, stop. Draw the main object large and recognisable in soft natural colours with dark outlines. Add 5 to 9 labels: each label is text (font-size 20 to 24, fill #1b2430, font-family sans-serif) placed in clear space outside the drawing, joined to its part by a straight thin leader line ending in a small dot. Labels must not overlap each other or the drawing. No images, scripts, styles, links or foreignObject. "parts" lists the same labels with one fact each.`
+  }[r.style] || `{"title":"","caption":"","mermaid":"","keyPoints":["",""]}
+"mermaid" is Mermaid v10 code for a ${DIAG_NAME[r.style]}. ${({
+    flowchart:'Start with "flowchart TD". 6 to 12 nodes, decision nodes as {"…?"} where useful.',
+    timeline:'Start with "timeline", then "title …", then lines "    period : event". 5 to 9 periods.',
+    concept:'Start with "flowchart LR". A central idea linked to 6 to 10 concepts; label every link like A -- "is made of" --> B.',
+    hierarchy:'Start with "flowchart TD". A classification tree, 2 or 3 levels, 7 to 14 nodes.'
+  })[r.style]}
+Rules: node ids are short letters/digits (A, B, C1). Every node label is in double quotes, e.g. A["Sunlight falls on leaf"]. Labels at most 6 words. No HTML, no styles, no classDef, no comments, no semicolons, no parentheses outside quotes. "keyPoints" has 3 to 5 short revision points.`)
+};
+function bandOf(c){ return c <= 3 ? "very simple words, short sentences, friendly tone" : c <= 5 ? "simple words and familiar examples" : c <= 8 ? "clear explanations with everyday examples" : c <= 10 ? "precise board-exam language" : "senior-secondary depth with exact terms"; }
+function buildPrompt(r, schema){
+  const chips = (r.chips||[]).map(c=>"- "+c).join("\n");
+  return `You write teaching material for ${BRAND.name}, a tuition academy following the ${BRAND.board} syllabus.
+Create this teaching material: ${r.type === "diagram" ? DIAG_NAME[r.style] + " diagram" : TYPE_NAME[r.type]}, for Class ${r.cls} ${r.subject}, chapter/topic: "${r.chapter}".
+Level: ${r.diff}. Language: ${r.lang}${/Hindi|Bilingual/.test(r.lang)?" (Hindi in Devanagari)":""}. Style: ${bandOf(r.cls)}.
+Stay accurate and within the ${BRAND.board} Class ${r.cls} syllabus.${r.mix ? "\nDifficulty mix of the questions: " + r.mix + ". Spread them through each section." : ""}${r.photos ? "\nBase the content on the attached textbook page photo(s); stay faithful to what they say." : ""}${chips ? "\nFollow these instructions:\n" + chips : ""}${r.notes ? "\nTeacher's notes: " + r.notes : ""}
+Reply with ONLY valid JSON, no markdown fences or commentary, in this shape:
+${schema}`;
+}
+function parseJSON(t){
+  const s = t.indexOf("{"), e = t.lastIndexOf("}");
+  if (s < 0 || e < s) throw new Error("no JSON");
+  return JSON.parse(t.slice(s, e + 1));
+}
+/* ---------- helpers for drawings ---------- */
+function wrap(text, max){
+  const words = String(text||"").split(/\s+/); const lines = []; let cur = "";
+  for (const w of words){ if ((cur + " " + w).trim().length > max && cur){ lines.push(cur); cur = w; } else cur = (cur + " " + w).trim(); }
+  if (cur) lines.push(cur); return lines.slice(0, 3);
+}
+const tspans = (lines, x, y, lh) => lines.map((l,i)=>`<tspan x="${x}" y="${y + (i - (lines.length-1)/2)*lh}">${esc(l)}</tspan>`).join("");
+const arrowDef = () => `<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${BRAND.primary}"/></marker></defs>`;
+
+/* SVG from Gemini: rebuilt element by element from an allowlist */
+const SV_EL = new Set("svg g path circle ellipse rect line polyline polygon text tspan defs marker lineargradient radialgradient stop title".split(" "));
+const SV_AT = new Set("viewbox width height x y x1 y1 x2 y2 cx cy r rx ry d points fill stroke stroke-width stroke-linecap stroke-linejoin stroke-dasharray opacity fill-opacity stroke-opacity transform font-size font-weight font-family font-style text-anchor dominant-baseline id offset stop-color stop-opacity marker-end marker-start markerwidth markerheight refx refy orient gradientunits preserveaspectratio dx dy letter-spacing fill-rule".split(" "));
+function cleanSvg(str){
+  const doc = new DOMParser().parseFromString(String(str||""), "image/svg+xml");
+  const root = doc.documentElement; if (!root || root.nodeName.toLowerCase() !== "svg") throw new Error("svg");
+  const NS = "http://www.w3.org/2000/svg";
+  const copy = src => {
+    const name = src.nodeName.toLowerCase(); if (!SV_EL.has(name)) return null;
+    const el = document.createElementNS(NS, src.nodeName);
+    for (const a of src.attributes){
+      const n = a.name.toLowerCase(), v = a.value;
+      if (!SV_AT.has(n) || /javascript|expression|<|@import/i.test(v)) continue;
+      if (/url\(/i.test(v) && !/^url\(#[\w-]+\)$/.test(v.trim())) continue;
+      el.setAttribute(a.name, v);
+    }
+    for (const c of src.childNodes){
+      if (c.nodeType === 3) el.appendChild(document.createTextNode(c.nodeValue));
+      else if (c.nodeType === 1){ const k = copy(c); if (k) el.appendChild(k); }
+    }
+    return el;
+  };
+  const out = copy(root); out.removeAttribute("width"); out.removeAttribute("height");
+  if (!out.getAttribute("viewBox")) out.setAttribute("viewBox", "0 0 800 600");
+  return out;
+}
+
+function header(r){
+  const fill = r.type === "lessonplan" ? "Teacher: ______________<br>Date: __________" : r.type === "flashcards" ? esc(r.set ? "Set " + r.set : BRAND.board) : r.type === "worksheet" ? "Name: ____________________<br>Date: ________ Roll no: ____" : r.type === "paper" ? "Roll no: ________" : esc(BRAND.board);
+  const sub = r.type === "diagram" ? DIAG_NAME[r.style] : TYPE_NAME[r.type];
+  return `<div class="ph">${logoHtml(46)}<div><div class="nm">${esc(BRAND.name)}</div><div class="meta">Class ${esc(r.cls)} · ${esc(r.subject)} · ${esc(sub)}${r.set && (r.type === "worksheet" || r.type === "paper") ? ` · <b>Set ${esc(r.set)}</b>` : ""}</div></div><div class="fill">${fill}</div></div>`;
+}
+function questions(secs, startNo = 0){
+  let n = startNo; const ans = [];
+  const html = (secs||[]).map((s, si) => `<div class="psec"><h3>${esc(s.heading)}</h3>${s.note?`<p class="snote">${esc(s.note)}</p>`:""}${(s.questions||[]).map((q, qi) => {
+    n++; const kind = q.kind || s.kind || "";
+    const pairs = Array.isArray(q.pairs) ? q.pairs.filter(p => Array.isArray(p) && p.length >= 2) : [];
+    const right = pairs.map((p,i) => [String(p[1]), i]).sort((a,b) => a[0].localeCompare(b[0]));
+    ans.push(pairs.length ? pairs.map((p,i) => `${i+1} → ${"abcdefgh"[right.findIndex(r => r[1] === i)]}`).join(", ") : q.answer);
+    const lines = (q.marks||1) > 4 ? 5 : (q.marks||1) > 2 ? 3 : 1;
+    const space = `<div class="space">${'<div class="lines"></div>'.repeat(lines)}</div>`;
+    const opts = Array.isArray(q.options) && q.options.filter(Boolean).length ? `<div class="opts">${q.options.map((o,i)=>`<span>(${"abcd"[i]||i+1}) ${esc(String(o).replace(/^\s*\(?[a-dA-D1-4][).]\s*/, ""))}</span>`).join("")}</div>`
+      : pairs.length ? `<table class="mt"><thead><tr><th>Column A</th><th>Column B</th></tr></thead><tbody>${pairs.map((p,i)=>`<tr><td>${i+1}. ${esc(p[0])}</td><td>${"abcdefgh"[i]}. ${esc(right[i][0])}</td></tr>`).join("")}</tbody></table>`
+      : kind === "tf" ? `<div class="tf">True / False</div>` : space;
+    return `<div class="q"><span class="n">${n}.</span><div>${esc(q.q).replace(/\n/g,"<br>")}${opts}</div><span class="m">[${esc(q.marks||1)}]</span><button type="button" class="rq" contenteditable="false" data-rq="${si}.${qi}" title="Make a new version of this question" aria-label="Remake question ${n}">↻</button></div>`;
+  }).join("")}</div>`).join("");
+  return {html, ans};
+}
+const keyHtml = (ans, title) => `<div class="key"><h2>${title}</h2><ol>${ans.map(a=>`<li>${esc(a)}</li>`).join("")}</ol></div>`;
+
+const R = {
+  worksheet(d){ const {html, ans} = questions(d.sections); return `<h1 class="ptitle">${esc(d.title)}</h1><p class="pinst">${esc(d.instructions)}</p>${html}${keyHtml(ans,"Answer key")}`; },
+  paper(d, r){
+    const secs = d.sections||[]; const {html, ans} = questions(secs);
+    const rows = secs.map(s => { const qs = s.questions||[]; const m = qs.reduce((a,q)=>a+(+q.marks||0),0); return [s.heading, qs.length, m]; });
+    const total = rows.reduce((a,x)=>a+x[2],0);
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="marks"><span>Time: ${esc(PAPER_PLANS[r.marks]?.time||"")}</span><span>Maximum marks: ${esc(total)}</span></div>
+      ${(d.generalInstructions||[]).length?`<b>General instructions</b><ol class="gi">${d.generalInstructions.map(g=>`<li>${esc(g)}</li>`).join("")}</ol>`:""}
+      <table class="bp"><thead><tr><th>Section</th><th class="n">Questions</th><th class="n">Marks</th></tr></thead><tbody>${rows.map(x=>`<tr><td>${esc(x[0])}</td><td class="n">${x[1]}</td><td class="n">${x[2]}</td></tr>`).join("")}<tr><th>Total</th><th class="n">${rows.reduce((a,x)=>a+x[1],0)}</th><th class="n">${total}</th></tr></tbody></table>
+      ${html}${keyHtml(ans,"Marking scheme")}`;
+  },
+  notes(d){
+    return `<h1 class="ptitle">${esc(d.title)}</h1>${(d.sections||[]).map(s=>`<div class="nt"><h3>${esc(s.heading)}</h3><ul>${(s.points||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`).join("")}
+      ${(d.keyTerms||[]).length?`<div class="rem"><b>Key terms</b><dl class="kt2">${d.keyTerms.map(k=>`<dt>${esc(k.term)}</dt><dd>${esc(k.meaning)}</dd>`).join("")}</dl></div>`:""}
+      ${(d.examQs||[]).filter(Boolean).length?`<div class="nt"><h3>Likely exam questions</h3><ol>${d.examQs.filter(Boolean).map(q=>`<li>${esc(q)}</li>`).join("")}</ol></div>`:""}
+      ${d.summary?`<div class="hook"><b>Summary:</b> ${esc(d.summary)}</div>`:""}`;
+  },
+  flashcards(d){
+    return `<h1 class="ptitle">${esc(d.title)}</h1><p class="pinst">Cut along the dashed lines and fold each card down the middle.</p><div class="fc">${(d.cards||[]).map((c,i)=>`<div class="card"><div class="fr"><span class="cn">${i+1}</span>${esc(c.front)}</div><div class="bk">${esc(c.back)}</div></div>`).join("")}</div>`;
+  },
+  lessonplan(d){
+    const li = a => (a||[]).filter(Boolean).map(x=>`<li>${esc(x)}</li>`).join("");
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="marks"><span>Duration: ${esc(d.duration)}</span></div>
+      <div class="cs"><div class="b"><h3>Learning objectives</h3><ul>${li(d.objectives)}</ul></div><div class="b"><h3>Materials</h3><ul>${li(d.materials)}</ul></div></div>
+      <table class="bp lp"><thead><tr><th>Phase</th><th class="n">Minutes</th><th>Activity</th></tr></thead><tbody>${(d.steps||[]).map(s=>`<tr><td><b>${esc(s.phase)}</b></td><td class="n">${esc(s.minutes)}</td><td>${esc(s.activity)}</td></tr>`).join("")}</tbody></table>
+      <div class="cs"><div class="b"><h3>Check for understanding</h3><ul>${li(d.assessment)}</ul></div><div class="b"><h3>Homework</h3><p style="margin:0">${esc(d.homework)}</p></div></div>
+      ${d.differentiation?`<div class="rem"><b>Helping every student:</b> ${esc(d.differentiation)}</div>`:""}`;
+  },
+  cheatsheet(d){
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="cs">${(d.blocks||[]).map(b=>`<div class="b"><h3>${esc(b.heading)}</h3><ul>${(b.points||[]).map(p=>`<li>${esc(p)}</li>`).join("")}</ul>${b.formula?`<div class="fx">${esc(b.formula)}</div>`:""}</div>`).join("")}</div>
+      ${(d.remember||[]).length?`<div class="rem"><b>Remember</b><ul style="margin:4px 0 0;padding-left:18px">${d.remember.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>`:""}`;
+  },
+  explainer(d){
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="hook">${esc(d.hook)}</div><div class="ex">
+      ${(d.sections||[]).map(s=>`<h3>${esc(s.heading)}</h3><p>${esc(s.body)}</p>`).join("")}
+      ${d.example?`<h3>${esc(d.example.heading||"Example")}</h3><p>${esc(d.example.body)}</p>`:""}
+      ${(d.check||[]).length?`<h3>Quick check</h3><ol>${d.check.map(c=>`<li>${esc(c.q)} <i style="color:#5a6878">(Answer: ${esc(c.a)})</i></li>`).join("")}</ol>`:""}
+      ${d.summary?`<div class="rem"><b>In short:</b> ${esc(d.summary)}</div>`:""}</div>`;
+  },
+  diagram(d, r){
+    const kp = (d.keyPoints||[]).length ? `<div class="rem"><b>Key points</b><ul style="margin:4px 0 0;padding-left:18px">${d.keyPoints.map(p=>`<li>${esc(p)}</li>`).join("")}</ul></div>` : "";
+    if (r.style === "labelled") return `<h1 class="ptitle">${esc(d.title)}</h1><div class="fig" data-svg contenteditable="false"></div><p class="cap">${esc(d.caption)}</p>
+      ${(d.parts||[]).length?`<ol class="notes">${d.parts.map(p=>`<li><b>${esc(p.label)}:</b> ${esc(p.fact)}</li>`).join("")}</ol>`:""}`;
+    if (r.style === "cycle" || d.kind === "cycle") return R.cycle(d);
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="fig" data-mermaid contenteditable="false"></div><p class="cap">${esc(d.caption)}</p>${kp}`;
+  },
+  cycle(d){
+    const nodes = (d.nodes||[]).slice(0, 8);
+    const W = 760, H = 640, cx = W/2, cy = H/2, rr = 230, bw = 170, bh = 70, k = nodes.length || 1;
+    const pts = nodes.map((_,i)=>{ const a = -Math.PI/2 + i*2*Math.PI/k; return [cx + rr*Math.cos(a)*1.15, cy + rr*Math.sin(a)]; });
+    const arrows = pts.map((p,i)=>{ const q = pts[(i+1)%k]; const dx=q[0]-p[0], dy=q[1]-p[1], L=Math.hypot(dx,dy)||1; const s = Math.min(.45, 95/L);
+      return `<path d="M${p[0]+dx*s} ${p[1]+dy*s} Q${cx+(p[0]+q[0]-2*cx)*0.62} ${cy+(p[1]+q[1]-2*cy)*0.62} ${q[0]-dx*s} ${q[1]-dy*s}" fill="none" stroke="${BRAND.primary}" stroke-width="2.5" marker-end="url(#ar)"/>`; }).join("");
+    const boxes = nodes.map((nd,i)=>{ const [x,y]=pts[i]; return `<rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="14" fill="${PAL[i%PAL.length]}"/><text font-family="Baloo 2,sans-serif" font-weight="700" font-size="18" fill="#fff" text-anchor="middle" dominant-baseline="middle">${tspans(wrap(nd.label,16),x,y,20)}</text>`; }).join("");
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="fig" contenteditable="false"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.title)}">${arrowDef()}${arrows}<circle cx="${cx}" cy="${cy}" r="62" fill="#eef3f9"/><text text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2,sans-serif" font-weight="700" font-size="17" fill="${BRAND.primary}">${tspans(wrap(d.title,14),cx,cy,19)}</text>${boxes}</svg></div>
+      <p class="cap">${esc(d.caption)}</p><ol class="notes">${nodes.map(nd=>`<li><b>${esc(nd.label)}:</b> ${esc(nd.note)}</li>`).join("")}</ol>`;
+  },
+  mindmap(d){
+    const W = 1100, H = 720, cx = W/2, cy = H/2, br = (d.branches||[]).slice(0, 6), k = br.length || 1;
+    let g = "";
+    br.forEach((b,i)=>{
+      const a = -Math.PI/2 + i*2*Math.PI/k, col = PAL[(i+1)%PAL.length];
+      const bx = cx + 200*Math.cos(a)*1.2, by = cy + 190*Math.sin(a);
+      const kids = (b.children||[]).slice(0,4);
+      kids.forEach((c,j)=>{ const aa = a + (j-(kids.length-1)/2)*0.44; const kx = cx + 350*Math.cos(aa)*1.25, ky = cy + 300*Math.sin(aa);
+        g += `<path d="M${bx} ${by} Q${(bx+kx)/2} ${(by+ky)/2+12} ${kx} ${ky}" stroke="${col}" stroke-width="2" fill="none" opacity=".7"/>
+        <rect x="${kx-76}" y="${ky-25}" width="152" height="50" rx="25" fill="#fff" stroke="${col}" stroke-width="2"/>
+        <text text-anchor="middle" dominant-baseline="middle" font-size="17" fill="#1b2430">${tspans(wrap(c,15),kx,ky,17)}</text>`; });
+      g = `<path d="M${cx} ${cy} Q${(cx+bx)/2} ${(cy+by)/2-18} ${bx} ${by}" stroke="${col}" stroke-width="6" fill="none" stroke-linecap="round"/>` + g +
+        `<rect x="${bx-82}" y="${by-28}" width="164" height="56" rx="16" fill="${col}"/><text text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2,sans-serif" font-weight="700" font-size="19" fill="#fff">${tspans(wrap(b.label,14),bx,by,19)}</text>`;
+    });
+    return `<h1 class="ptitle">${esc(d.title)}</h1><div class="fig" contenteditable="false"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(d.title)}">${g}
+      <ellipse cx="${cx}" cy="${cy}" rx="120" ry="64" fill="${BRAND.primary}"/><text text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2,sans-serif" font-weight="700" font-size="21" fill="#fff">${tspans(wrap(d.center,14),cx,cy,22)}</text></svg></div>`;
+  }
+};
+function slidesHtml(d, r){
+  const all = d.slides||[]; const total = all.length + 1;
+  const sh = i => `<div class="sh">${logoHtml(28)}<span>${esc(BRAND.name)} · Class ${esc(r.cls)} ${esc(r.subject)}</span><span class="pg">${i}/${total}</span></div>`;
+  const wm = BRAND.wmOn && BRAND.wm ? `<div class="wm">${esc(BRAND.wm)}</div>` : "";
+  return `<div class="deck" id="deck"><section class="slide cover" data-i="-1"><div class="sb"></div>${wm}<div class="sh" style="color:#fff">${logoHtml(28)}<span>${esc(BRAND.name)}</span></div><h2 contenteditable="true">${esc(d.title)}</h2><p contenteditable="true">${esc(d.subtitle||`Class ${r.cls} · ${r.subject}`)}</p></section>
+  ${all.map((s,i)=>`<section class="slide" data-i="${i}"><div class="sb"></div>${wm}${sh(i+2)}<h2 contenteditable="true">${esc(s.title)}</h2>
+    <ul contenteditable="true">${(s.bullets||[]).map(b=>`<li>${esc(b)}</li>`).join("")}</ul>
+    ${(s.flow||[]).filter(Boolean).length?`<div class="flow">${s.flow.filter(Boolean).map(f=>`<span>${esc(f)}</span>`).join("<b>→</b>")}</div>`:""}
+    ${s.keyterm?.term?`<div class="kt"><b>${esc(s.keyterm.term)}:</b> ${esc(s.keyterm.meaning)}</div>`:""}
+    <div class="sn">${esc(s.notes)}</div></section>`).join("")}</div>`;
+}
+
+let current = null; // {req, data}
+let mmSeq = 0;
+async function renderSheet(req, data){
+  current = {req, data}; if (typeof savedState === "function") savedState();
+  const today = new Date().toLocaleDateString("en-IN",{day:"numeric",month:"short",year:"numeric"});
+  $("#pptBtn").hidden = req.type !== "slides"; const qs = req.type === "worksheet" || req.type === "paper"; $("#keyWrap").hidden = !qs; $("#setBtn").hidden = !qs;
+  $("#setBtn").textContent = `Make Set ${nextSet(req.set)}`; $("#quizWrap").hidden = !qs;
+  if (req.type === "slides"){ $("#sheet").innerHTML = slidesHtml(data, req); return; }
+  const wm = BRAND.wmOn && BRAND.wm ? `<div class="wm">${esc(BRAND.wm)}</div>` : "";
+  $("#sheet").innerHTML = `<article class="paper ${$("#showKey").checked?"":"hidekey"} ${$("#showSpace").checked?"":"nospace"}" id="paper">${wm}${header(req)}<div class="pbody" contenteditable="true" spellcheck="true">${R[req.type](data, req)}</div>
+    <div class="pf"><span>${esc(BRAND.footer)}</span><span>${esc(req.chapter)} · ${today}</span></div></article>`;
+  const sv = $("#sheet [data-svg]");
+  if (sv){ try{ sv.appendChild(cleanSvg(data.svg)); }catch{ sv.textContent = "The drawing couldn't be shown. Press Generate to try again."; } }
+  const mm = $("#sheet [data-mermaid]");
+  if (mm){
+    try{ const m = await getMermaid(); const {svg} = await m.render("mm" + (++mmSeq), String(data.mermaid||"")); mm.innerHTML = svg; colourMermaid(mm); }
+    catch{ mm.textContent = "The diagram couldn't be drawn. Press Generate to try again."; }
+  }
+}
+function colourMermaid(box){
+  const s = box.querySelector("svg"); if (!s) return;
+  s.removeAttribute("height"); s.style.margin = "0 auto";
+  box.querySelectorAll("g.node").forEach((g,i) => {
+    const shape = g.querySelector("rect,polygon,circle,ellipse,path"); if (!shape) return;
+    shape.style.fill = PAL[i % PAL.length]; shape.style.stroke = PAL[i % PAL.length];
+    g.querySelectorAll("text, tspan").forEach(t => { t.style.fill = "#fff"; });
+  });
+}
+$("#showKey").addEventListener("change", e => $("#paper")?.classList.toggle("hidekey", !e.target.checked));
+$("#showSpace").addEventListener("change", e => $("#paper")?.classList.toggle("nospace", !e.target.checked));
+/* sample shown at load so the demo is never empty */
+const SAMPLE = {title:"Nutrition in Plants",instructions:"Answer all questions. Marks are shown in brackets.",sections:[
+ {heading:"Section A: Multiple choice",questions:[
+  {q:"Plants that make their own food are called",options:["Heterotrophs","Autotrophs","Parasites","Saprotrophs"],answer:"(b) Autotrophs",marks:1},
+  {q:"Which pigment traps sunlight in leaves?",options:["Haemoglobin","Melanin","Chlorophyll","Keratin"],answer:"(c) Chlorophyll",marks:1},
+  {q:"Cuscuta (amarbel) is an example of a",options:["Parasite","Insectivorous plant","Saprotroph","Symbiont"],answer:"(a) Parasite",marks:1}]},
+ {heading:"Section B: Fill in the blanks",questions:[
+  {q:"Tiny pores on the surface of leaves are called ________.",answer:"Stomata",marks:1},
+  {q:"Photosynthesis releases ________ gas into the air.",answer:"Oxygen",marks:1}]},
+ {heading:"Section C: Short answer",questions:[
+  {q:"Why are leaves called the food factories of plants?",answer:"Leaves contain chlorophyll and make food by photosynthesis using sunlight, water and carbon dioxide.",marks:2},
+  {q:"How does the pitcher plant get nitrogen?",answer:"It traps and digests insects in its pitcher-shaped leaf.",marks:2}]},
+ {heading:"Section D: Long answer",questions:[
+  {q:"Explain photosynthesis with a word equation. Name the raw materials and the products.",answer:"Carbon dioxide + water → (sunlight, chlorophyll) → glucose + oxygen. Raw materials: CO₂, water; products: glucose (stored as starch) and oxygen.",marks:5}]}]};
+
+/* ---------- capabilities ---------- */
+let capsDone = false;
+function noGeminiMsg(){
+  return "Add your Gemini API key on the Settings tab first.";
+}
+let sample = null, db = null, downloads = null, mcp = null, canImages = false, fileArgs = false;
+const busy = (b, on) => { if (b) b.disabled = on; };
+function setStatus(el, msg, err){ el.className = "status" + (err ? " err" : ""); el.textContent = msg; }
+function prog(p){ const b = $("#prog"); b.hidden = p == null; if (p != null) b.firstElementChild.style.width = Math.round(p*100) + "%"; }
+
+const MODEL_NAME = {"claude-haiku-5-5":"Haiku 5.5","claude-sonnet-5-5":"Sonnet 5.5","claude-opus-5-5":"Opus 5.5"};
+let usedModels = new Set();
+function modelOpts(tier){ const m = $("#fModel").value; return m ? {model: m, modelTier: tier} : {modelTier: tier}; }
+function noteModel(res){ const m = res?.modelApplied; if (m) usedModels.add(typeof m === "string" ? (MODEL_NAME[m] || m) : String(m.model || m.id || m.name || "")); }
+const modelLine = () => { const l = [...usedModels].filter(Boolean); usedModels = new Set(); return l.length ? ` Made with ${l.join(" + ")}.` : ""; };
+async function ask(prompt, opts = {}, label = ""){
+  const st = $("#status");
+  const res = await sample(prompt, {...modelOpts(opts.tier || "default"), images: opts.images,
+    onText: ({text}) => setStatus(st, text.length < 20 ? `${label}Thinking…` : `${label}Writing… ${text.length.toLocaleString()} characters`)});
+  noteModel(res);
+  try{ return parseJSON(res.text); }
+  catch{ if (res.truncated) throw {code:"truncated"}; throw {code:"badjson"}; }
+}
+async function generate(req){
+  const st = $("#status");
+  if (req.type === "worksheet" && !(req.kinds||[]).length){ setStatus(st, "Tick at least one question type.", true); return; }
+  if (!sample){ setStatus(st, noGeminiMsg(), true); return; }
+  busy($("#goBtn"), true); prog(.05); setStatus(st, "Asking Gemini…"); usedModels = new Set();
+  if (req.photos && !canImages) setStatus(st, "Photos can't be sent from this view, so Gemini will work from the chapter name.");
+  try{
+    const data = await makeData(req);
+    prog(1);
+    await renderSheet(req, data); $("#sampleNote")?.remove();
+    setStatus(st, "Done. Check it, fix any text, then download or share." + modelLine()); defaultsForShare();
+    $("#wLinks").hidden = true; setStatus($("#sheetStatus"), ""); rememberChapter(req);
+    if (req.fromRequest){ markDone(req.fromRequest); afterRequest(req.fromRequest); }
+  }catch(e){ setStatus(st, genErr(e), true); }
+  finally{ busy($("#goBtn"), false); setTimeout(() => prog(null), 600); }
+}
+const genErr = e => { const c = e?.code, m = e?.message ? " (" + String(e.message).slice(0,160) + ")" : "";
+  return c === "no_key" ? "Add your Gemini API key on the Settings tab first." : c === "bad_key" ? "Google rejected the API key. Check it on the Settings tab." + m :
+  c === "rate_limited" ? "Gemini's rate limit or free quota was reached. Wait a minute and try again, or choose a lighter model." : c === "network" ? "Couldn't reach Google. Check your internet connection." : c === "busy" ? "All Gemini models are busy right now. Wait a minute and press Generate again." :
+  c === "blocked" ? "Gemini declined this request" + m + ". Try rewording the chapter or notes." : c === "model_not_found" ? "That model isn't available for your key. Pick another on the Settings tab." :
+  c === "truncated" ? "The answer was too long and got cut off. Try fewer questions or slides." : c && c !== "badjson" ? "That didn't work" + m + ". Please press Generate again." : "That didn't work. Please press Generate again."; };
+async function makeData(req){
+  const st = $("#status");
+  const imgs = req.photos && canImages ? photos.map(p => p.blob) : undefined;
+  {
+    let data;
+    if (req.type === "worksheet" && req.count > 25){
+      const n1 = Math.ceil(req.count/2), n2 = req.count - n1;
+      const a = await ask(buildPrompt(req, SCHEMA.worksheet(req, n1)), {images: imgs}, "Part 1 of 2: "); prog(.5);
+      const done = (a.sections||[]).flatMap(s => (s.questions||[]).map(q => "- " + q.q)).join("\n");
+      const b = await ask(buildPrompt(req, SCHEMA.worksheet(req, n2, done)), {images: imgs}, "Part 2 of 2: ");
+      const map = new Map((a.sections||[]).map(s => [s.heading, {...s, questions:[...(s.questions||[])]}]));
+      for (const s of b.sections||[]){ if (map.has(s.heading)) map.get(s.heading).questions.push(...(s.questions||[])); else map.set(s.heading, s); }
+      data = {...a, sections: [...map.values()]};
+    } else if (req.type === "paper"){
+      const plan = PAPER_PLANS[req.marks] || PAPER_PLANS[40]; const parts = [];
+      for (let i = 0; i < plan.parts.length; i++){
+        parts.push(await ask(buildPrompt(req, SCHEMA.paper(req, plan.parts[i])), {images: imgs, tier: "complex"}, plan.parts.length > 1 ? `Part ${i+1} of ${plan.parts.length}: ` : ""));
+        prog((i+1)/(plan.parts.length+.3));
+      }
+      data = {...parts[0], sections: parts.flatMap(p => p.sections||[])};
+    } else if (req.type === "diagram"){
+      const tier = req.style === "labelled" ? "complex" : "default";
+      data = await ask(buildPrompt(req, SCHEMA.diagram(req)), {images: imgs, tier});
+      if (data.mermaid){
+        const m = await getMermaid();
+        try{ await m.parse(String(data.mermaid)); }
+        catch(err){
+          setStatus(st, "Tidying the diagram…"); prog(.7);
+          const fix = await ask(`This Mermaid v10 code has a syntax error: ${String(err?.message||err).slice(0,300)}\nCode:\n${data.mermaid}\nReturn ONLY JSON {"mermaid":""} with corrected code that keeps the same content. Rules: every node label in double quotes, short ids, no HTML, no styles, no semicolons.`);
+          data.mermaid = fix.mermaid || data.mermaid;
+        }
+      }
+    } else {
+      data = await ask(buildPrompt(req, SCHEMA[req.type](req)), {images: imgs});
+    }
+    return data;
+  }
+}
+const readForm = () => {
+  const t = curType();
+  return {cls:+$("#fClass").value, subject:$("#fSubject").value.trim(), chapter:$("#fChapter").value.trim(), type:t, diff:$("#fDiff").value, lang:$("#fLang").value,
+    count: t === "worksheet" ? +$("#oCount").value : undefined, kinds: t === "worksheet" ? [...document.querySelectorAll("#oKinds input:checked")].map(i => i.value) : undefined, marks: t === "paper" ? +$("#oMarks").value : undefined,
+    style: t === "diagram" ? $("#oStyle").value : undefined, slides: t === "slides" ? +$("#oSlides").value : undefined,
+    model: $("#fModel").value || undefined, mix: $("#oMix") ? $("#oMix").value : undefined, cards: t === "flashcards" ? +$("#oCards").value : undefined, mins: t === "lessonplan" ? +$("#oMins").value : undefined,
+    chips: chipsFor(t).filter(c => c.on).map(c => c.t), notes: $("#fNotes").value.trim(), photos: photos.length > 0};
+};
+$("#genForm").addEventListener("submit", e => { e.preventDefault(); generate({...readForm(), fromRequest: $("#genForm").dataset.req || null}); delete $("#genForm").dataset.req; });
+
+/* ---------- PDF ---------- */
+const fileBase = () => `${BRAND.short} Class ${current.req.cls} ${current.req.subject} ${current.req.chapter} ${current.req.type==="diagram"?"Diagram":TYPE_NAME[current.req.type]}`.replace(/[^\w\- ]+/g,"").replace(/\s+/g," ").trim();
+const noAnim = d => { d.querySelectorAll(".paper,.slide").forEach(e => { e.style.animation = "none"; e.style.boxShadow = "none"; e.style.borderRadius = "0"; }); d.querySelectorAll(".rq").forEach(b => b.remove()); };
+async function makePdf(){
+  await Promise.all([lib("h2c"), lib("jspdf")]); await document.fonts.ready;
+  const {jsPDF} = window.jspdf; const h2c = window.html2canvas;
+  if (current.req.type === "slides"){
+    const pdf = new jsPDF({orientation:"landscape", unit:"mm", format:[297,167.06]});
+    const slides = [...document.querySelectorAll("#deck .slide")];
+    for (let i = 0; i < slides.length; i++){
+      const c = await h2c(slides[i], {scale:2, backgroundColor:"#ffffff", useCORS:true, onclone: noAnim});
+      if (i) pdf.addPage([297,167.06], "landscape");
+      pdf.addImage(c.toDataURL("image/jpeg", .8), "JPEG", 0, 0, 297, 167.06);
+    }
+    return pdf.output("blob");
+  }
+  const paper = $("#paper"); const scale = 1.6;
+  const canvas = await h2c(paper, {scale, backgroundColor:"#fffdf8", useCORS:true, onclone: noAnim});
+  const top = paper.getBoundingClientRect().top;
+  const ends = [...paper.querySelectorAll(".q,.psec>h3,.snote,.b,.ex>*,.key h2,.key li,.fig,.cap,.notes li,.rem,.hook,.bp,.gi,.ptitle,.pinst,.marks,.ph,.pf,.cs,.nt,.nt li,.card,.lp tr,.kt2 dd")]
+    .map(el => Math.round((el.getBoundingClientRect().bottom - top) * scale)).sort((a,b) => a-b);
+  const keyEl = paper.querySelector(".key"); const keyTop = keyEl ? Math.round((keyEl.getBoundingClientRect().top - top) * scale) - 6 : 0;
+  const W = canvas.width, pageH = Math.floor(W * 297/210), margin = Math.round(W * 10/210);
+  const pdf = new jsPDF({unit:"mm", format:"a4"}); let y = 0, page = 0;
+  while (y < canvas.height - 4){
+    const room = pageH - (page ? margin : 0) - margin; let end = Math.min(y + room, canvas.height);
+    const kt = keyTop > y + 40 && keyTop < end && !$("#paper").classList.contains("hidekey") ? keyTop : 0;
+    if (kt) end = kt;
+    else if (end < canvas.height){ const fit = ends.filter(b => b > y + room*0.5 && b <= y + room); if (fit.length) end = fit[fit.length-1] + 4; }
+    const slice = document.createElement("canvas"); slice.width = W; slice.height = end - y;
+    const g = slice.getContext("2d"); g.fillStyle = "#fffdf8"; g.fillRect(0,0,W,slice.height); g.drawImage(canvas, 0, y, W, end-y, 0, 0, W, end-y);
+    if (page) pdf.addPage();
+    pdf.setFillColor(255,253,248); pdf.rect(0,0,210,297,"F");
+    pdf.addImage(slice.toDataURL("image/jpeg", .8), "JPEG", 0, page ? 10 : 0, 210, (end-y) * 210 / W);
+    y = end; page++;
+  }
+  return pdf.output("blob");
+}
+async function withPdf(btn, statusEl, fn){
+  if (!current) return;
+  busy(btn, true); setStatus(statusEl, "Making the PDF…");
+  try{ const blob = await makePdf(); await fn(blob); }
+  catch(e){ if (e?.code !== "declined"){ console.error(e); setStatus(statusEl, mcpMsg(e) || (e?.code ? `That didn't work (${e.code}${e.message ? ": " + String(e.message).slice(0,140) : ""}).` : "Couldn't make the PDF. Please try again."), true); } }
+  finally{ busy(btn, false); }
+}
+$("#pdfBtn").addEventListener("click", () => withPdf($("#pdfBtn"), $("#sheetStatus"), async blob => {
+  if (!downloads){ setStatus($("#sheetStatus"), "Downloads aren't available in this view.", true); return; }
+  await downloads.save({filename: fileBase() + ".pdf", data: blob}); setStatus($("#sheetStatus"), "PDF saved.");
+}));
+
+/* ---------- PowerPoint ---------- */
+$("#pptBtn").addEventListener("click", async () => {
+  const st = $("#sheetStatus"); if (!current || current.req.type !== "slides") return;
+  if (!downloads){ setStatus(st, "Downloads aren't available in this view.", true); return; }
+  busy($("#pptBtn"), true); setStatus(st, "Making the PowerPoint…");
+  try{
+    await lib("pptx"); const P = new window.PptxGenJS(); P.layout = "LAYOUT_WIDE";
+    const prim = BRAND.primary.slice(1), acc = BRAND.accent.slice(1);
+    const logo = (s, x, y, d) => imgOk(BRAND.logo) ? s.addImage({data: BRAND.logo, x, y, w:d, h:d, rounding:true})
+      : (s.addShape(P.ShapeType.ellipse, {x, y, w:d, h:d, fill:{color:acc}}), s.addText(BRAND.short, {x, y, w:d, h:d, align:"center", valign:"middle", fontFace:"Arial", bold:true, fontSize:Math.round(d*22), color:"14202E"}));
+    const deck = [...document.querySelectorAll("#deck .slide")];
+    const cov = P.addSlide(); cov.background = {color: prim};
+    logo(cov, 0.6, 0.5, 0.8); cov.addText(BRAND.name, {x:1.6, y:0.6, w:10, h:0.6, fontSize:20, color:"FFFFFF", fontFace:"Arial"});
+    cov.addText(deck[0].querySelector("h2").textContent, {x:0.6, y:2.4, w:12, h:1.6, fontSize:44, bold:true, color:"FFFFFF", fontFace:"Arial"});
+    cov.addText(deck[0].querySelector("p").textContent, {x:0.6, y:4.0, w:12, h:0.8, fontSize:22, color:"DDE6F0", fontFace:"Arial"});
+    deck.slice(1).forEach((el, i) => {
+      const s = P.addSlide(); const src = current.data.slides[i] || {};
+      s.addShape(P.ShapeType.rect, {x:0, y:0, w:0.18, h:7.5, fill:{color:prim}});
+      logo(s, 0.5, 0.3, 0.45); s.addText(`${BRAND.name} · Class ${current.req.cls} ${current.req.subject}`, {x:1.05, y:0.3, w:9, h:0.45, fontSize:12, color:"5A6878", fontFace:"Arial"});
+      s.addText(`${i+2}/${deck.length}`, {x:11.6, y:0.3, w:1.2, h:0.45, fontSize:12, color:"5A6878", align:"right"});
+      s.addText(el.querySelector("h2").textContent, {x:0.6, y:0.95, w:12, h:0.9, fontSize:32, bold:true, color:prim, fontFace:"Arial"});
+      const bullets = [...el.querySelectorAll("li")].map(li => ({text: li.textContent, options:{bullet:true, breakLine:true}}));
+      const hasExtra = (src.flow||[]).filter(Boolean).length || src.keyterm?.term;
+      if (bullets.length) s.addText(bullets, {x:0.7, y:1.95, w:11.8, h: hasExtra ? 3.4 : 5, fontSize:22, color:"1B2430", fontFace:"Arial", valign:"top", paraSpaceAfter:8});
+      const flow = (src.flow||[]).filter(Boolean);
+      if (flow.length){ const bw = Math.min(2.6, 11.6/flow.length - 0.4);
+        flow.forEach((f, j) => { const x = 0.7 + j*(bw+0.45);
+          s.addShape(P.ShapeType.roundRect, {x, y:5.6, w:bw, h:1, fill:{color:prim}, rectRadius:0.15});
+          s.addText(f, {x, y:5.6, w:bw, h:1, align:"center", valign:"middle", fontSize:15, bold:true, color:"FFFFFF", fontFace:"Arial"});
+          if (j < flow.length-1) s.addText("→", {x:x+bw, y:5.6, w:0.45, h:1, align:"center", valign:"middle", fontSize:22, color:acc}); }); }
+      else if (src.keyterm?.term){ s.addShape(P.ShapeType.rect, {x:0.7, y:5.7, w:11.8, h:1, fill:{color:"FFF4DC"}, line:{color:acc, width:0}});
+        s.addText([{text: src.keyterm.term + ": ", options:{bold:true}}, {text: src.keyterm.meaning}], {x:0.9, y:5.7, w:11.4, h:1, fontSize:18, color:"1B2430", valign:"middle", fontFace:"Arial"}); }
+      if (src.notes) s.addNotes(src.notes);
+    });
+    const blob = await P.write({outputType:"blob"});
+    await downloads.save({filename: fileBase() + ".pptx", data: blob}); setStatus(st, "PowerPoint saved.");
+  }catch(e){ if (e?.code !== "declined") setStatus(st, "Couldn't make the PowerPoint. Please try again.", true); }
+  finally{ busy($("#pptBtn"), false); }
+});
+/* ================= round 4 features ================= */
+/* only function declarations at top level here: renderSheet may run before this part loads */
+function idOf(res){
+  let p = res?.payload ?? res; if (typeof p === "string"){ try{ p = JSON.parse(p); }catch{ const m = p.match(/[-\w]{25,}/); p = {id: m ? m[0] : ""}; } }
+  const find = o => { if (!o || typeof o !== "object") return ""; for (const k of ["id","fileId"]) if (typeof o[k] === "string") return o[k]; for (const v of Object.values(o)){ const f = find(v); if (f) return f; } return ""; };
+  const id = find(p); return /^[\w-]{10,}$/.test(id) ? id : "";
+}
+function normTxt(s){ return String(s||"").toLowerCase().normalize("NFKC").replace(/[^\p{L}\p{N}]+/gu, " ").trim(); }
+function stripLbl(o){ return String(o).replace(/^\s*\(?[a-dA-D1-4][).]\s*/, ""); }
+function correctIdx(q){
+  const opts = (q.options||[]).map(stripLbl); const a = String(q.answer||"");
+  const m = a.match(/^\s*\(?([a-dA-D])[).]/); if (m) return "abcd".indexOf(m[1].toLowerCase());
+  const na = normTxt(a); return opts.findIndex(o => normTxt(o) && (na === normTxt(o) || na.endsWith(normTxt(o))));
+}
+function shuffled(a){ a = [...(a||[])]; for (let i = a.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+/* ---------- A: Set A / Set B ---------- */
+function nextSet(s){ return s ? String.fromCharCode(Math.min(90, String(s).charCodeAt(0) + 1)) : "B"; }
+function shuffleQ(q){
+  if (Array.isArray(q.pairs) && q.pairs.length > 1) return {...q, pairs: shuffled(q.pairs)};
+  if (!Array.isArray(q.options) || q.options.length < 2) return {...q};
+  const opts = q.options.map(stripLbl);
+  if (opts.some(o => /\b(above|both|none of|neither|all of)\b|\([a-d]\)/i.test(o))) return {...q, options: opts};
+  const ci = correctIdx(q); if (ci < 0) return {...q, options: opts};
+  const order = shuffled(opts.map((_, i) => i)); const ni = order.indexOf(ci);
+  return {...q, options: order.map(i => opts[i]), answer: `(${"abcd"[ni]}) ${opts[ci]}`};
+}
+async function makeSet(){
+  if (!current || !(current.req.type === "worksheet" || current.req.type === "paper")) return;
+  const st = $("#sheetStatus"); const base = current;
+  let note = "";
+  if (!base.req.set){
+    base.req = {...base.req, set: "A"};
+    if (db){ const had = !!base.savedId; try{ await saveCurrent(true); note = had ? " The library copy is now labelled Set A." : " Set A was saved to the library first."; }catch{} }
+  }
+  const req = {...base.req, set: nextSet(base.req.set)};
+  const data = {...base.data, sections: (base.data.sections||[]).map(s => ({...s, questions: shuffled(s.questions).map(shuffleQ)}))};
+  await renderSheet(req, data); $("#sampleNote")?.remove(); defaultsForShare();
+  setStatus(st, `Set ${req.set} ready: same questions, new order, multiple choice options shuffled. The answer key matches.${note} Press Save to library to keep it.`);
+}
+
+/* ---------- B: remake one question ---------- */
+async function remakeQuestion(btn){
+  const st = $("#sheetStatus");
+  if (!sample){ setStatus(st, noGeminiMsg(), true); return; }
+  const [si, qi] = String(btn.dataset.rq).split(".").map(Number);
+  const sec = current?.data?.sections?.[si]; const q = sec?.questions?.[qi]; if (!q) return;
+  const r = current.req; btn.disabled = true; setStatus(st, `Making a new question ${btn.closest(".q")?.querySelector(".n")?.textContent || ""}…`);
+  const others = current.data.sections.flatMap(s => s.questions||[]).map(x => "- " + String(x.q).slice(0,160)).join("\n").slice(0, 5000);
+  const prompt = `You write school questions for ${BRAND.board}, Class ${r.cls} ${r.subject}, chapter "${r.chapter}". Language: ${r.lang}. Level: ${r.diff}.
+Replace this one question from the section "${sec.heading}" with a NEW question of the same type, marks and difficulty that tests a different idea from the chapter.
+Old question (JSON): ${JSON.stringify(q).slice(0, 2000)}
+Do not repeat any of these questions:
+${others}
+Return ONLY JSON with the same fields as the old question: {"q":"",${Array.isArray(q.options) ? `"options":["","","",""],` : ""}${Array.isArray(q.pairs) ? `"pairs":[["",""]],` : ""}"answer":"","marks":${+q.marks || 1}${q.kind ? `,"kind":${JSON.stringify(String(q.kind))}` : ""}}. ${Array.isArray(q.options) ? 'Options have no (a)/(b) labels; the answer looks like "(b) option text".' : ""}`;
+  try{
+    const res = await sample(prompt, modelOpts(r.type === "paper" ? "complex" : "default")); noteModel(res);
+    const nq = parseJSON(res.text);
+    if (!nq || typeof nq.q !== "string" || !nq.q.trim()) throw {code:"badjson"};
+    const keep = {savedId: current.savedId, created: current.created}; const y = scrollY;
+    sec.questions[qi] = {...q, ...nq, marks: q.marks};
+    await renderSheet(current.req, current.data); $("#sampleNote")?.remove();
+    Object.assign(current, keep, {dirty: !!keep.savedId}); savedState(); scrollTo(0, y);
+    setStatus(st, "New question added." + modelLine() + (keep.savedId ? " Press Save changes to update the library copy." : ""));
+  }catch(e){ btn.disabled = false; setStatus(st, e?.code === "rate_limited" ? "Gemini's rate limit was reached. Try again later." : genErr(e), true); }
+}
+
+/* ---------- D: chapter list ---------- */
+let chList = [], chSrc = "", chSeq = 0;
+function chKey(cls, subj){ return `chapters/c${+cls}_${subjKey(subj).replace(/[^a-z0-9]+/g, "-").slice(0, 40)}`; }
+function chMsg(t, err){ $("#chHint").hidden = true; if (err) setStatus($("#status"), t, true); }
+function fillCh(){
+  const sel = $("#fChapterSel"); sel.hidden = !chList.length;
+  sel.innerHTML = `<option value="">Pick a chapter (${chList.length})…</option>` + chList.map(c => `<option value="${esc(c)}">${esc(c)}</option>`).join("") + `<option value="__own">Type my own below</option>`;
+  const cur = chList.find(c => normTxt(c) === normTxt($("#fChapter").value)); if (cur) sel.value = cur;
+  $("#chapters").innerHTML = "";
+  chMsg(chList.length ? (chSrc === "claude" ? "Chapter list suggested by Gemini, so check the names against your textbook." : "Chapters you used before.") : "");
+}
+async function loadChapters(){
+  const seq = ++chSeq; chList = []; chSrc = ""; fillCh();
+  if (!db || !subjKey($("#fSubject").value)) return;
+  try{ const s = await db.doc(chKey($("#fClass").value, $("#fSubject").value)).get(); if (seq !== chSeq) return;
+    const d = s?.data?.(); if (d && Array.isArray(d.list)){ chList = d.list.filter(x => typeof x === "string").map(x => x.slice(0,120)).slice(0, 80); chSrc = d.src === "claude" ? "claude" : "used"; fillCh(); } }catch{}
+}
+async function rememberChapter(r){
+  if (!db || !r?.chapter || !subjKey(r.subject)) return;
+  if (String(r.cls) !== $("#fClass").value || subjKey(r.subject) !== subjKey($("#fSubject").value)) return;
+  if (chList.some(c => normTxt(c) === normTxt(r.chapter))) return;
+  chList = [...chList, String(r.chapter).slice(0,120)].slice(0, 80); chSrc ||= "used"; fillCh();
+  try{ await db.doc(chKey(r.cls, r.subject)).set({list: chList, src: chSrc}); }catch{}
+}
+async function suggestChapters(){
+  const b = $("#chSuggest"); const cls = $("#fClass").value, subj = $("#fSubject").value.trim();
+  if (!subj){ chMsg("Choose the subject first.", true); return; }
+  if (!sample){ chMsg(noGeminiMsg(), true); return; }
+  busy(b, true); chMsg(`Asking Gemini for the Class ${cls} ${subj} chapters…`);
+  try{
+    const res = await sample(`List the chapter names, in textbook order, of the current NCERT textbook for CBSE Class ${cls} ${subj}. If there is more than one NCERT book for this subject and class, list the main book first, then the others. Use the exact chapter titles. Return ONLY JSON {"chapters":["",""]}.`, modelOpts("quick"));
+    let list = []; try{ const d = parseJSON(res.text); list = Array.isArray(d) ? d : (d.chapters || []); }catch{}
+    list = list.filter(x => typeof x === "string" && x.trim()).map(x => x.trim().slice(0,120));
+    if (!list.length) throw {code: "empty"};
+    const extra = chList.filter(c => !list.some(l => normTxt(l) === normTxt(c)));
+    chList = [...list, ...extra].slice(0, 80); chSrc = "claude"; fillCh();
+    if (db) try{ await db.doc(chKey(cls, subj)).set({list: chList, src: "claude"}); }catch{}
+    $("#fChapterSel").focus();
+  }catch(e){ chMsg(e?.code === "rate_limited" ? "Gemini's rate limit was reached. Try again later." : e?.code === "not_granted" ? "Permission to use Gemini was declined. Allow it when asked, then try again." : `Couldn't get the chapter list${e?.code ? " (" + e.code + ")" : ""}. Try again, or type the chapter.`, true); }
+  finally{ busy(b, false); }
+}
+function wireChapterSel(){
+  $("#fChapterSel").addEventListener("change", e => { const v = e.target.value; if (v === "__own"){ $("#fChapter").value = ""; $("#fChapter").focus(); } else if (v) $("#fChapter").value = v; });
+}
+
+/* ---------- save (library + H: Drive folders) ---------- */
+let driveCfg = {on: false, folders: {}};
+async function driveFolderId(r){
+  const root = `${BRAND.name} Studio`.slice(0, 80), subj = String(r.subject||"Other").trim().slice(0, 60) || "Other";
+  const path = [root, `Class ${r.cls}`, subj]; let parent = "", key = "";
+  for (const name of path){
+    key = key ? key + "/" + subjKey(name) : subjKey(name);
+    if (!driveCfg.folders[key]){
+      const input = {title: name, contentMimeType: "application/vnd.google-apps.folder"}; if (parent) input.parentId = parent;
+      const id = idOf(await mcp.callTool("Google Drive", "create_file", input));
+      if (!id) throw {code:"tool_error", server:"Google Drive", message:"no folder id came back"};
+      driveCfg.folders[key] = id; if (db) try{ await db.doc("config/drive").set(driveCfg); }catch{}
+    }
+    parent = driveCfg.folders[key];
+  }
+  return {id: parent, label: path.join(" › ")};
+}
+async function saveToDrive(){
+  const r = current.req; const blob = await makePdf(); const name = fileBase() + ".pdf";
+  const up = async () => { const f = await driveFolderId(r); await mcp.callTool("Google Drive", "create_file", {title: name, base64Content: await fileLeaf(blob, name), contentMimeType: "application/pdf", disableConversionToGoogleType: true, parentId: f.id}); return f.label; };
+  try{ return await up(); }
+  catch(e){ if (e?.code !== "tool_error") throw e; driveCfg.folders = {}; return await up(); } // folder may have been deleted: make fresh ones once
+}
+async function saveCurrent(quiet){
+  const {fromRequest, ...req} = current.req;
+  const body = {title: String(current.data.title || req.chapter).slice(0,200), req, data: current.data, created: current.created || Date.now()};
+  if (current.savedId) await db.collection("library").doc(current.savedId).set(body);
+  else { const ref = db.collection("library").doc(); current.savedId = ref.id; current.created = body.created; await ref.set(body); }
+  current.dirty = false; savedState();
+  if (quiet || !$("#driveOn").checked) return "";
+  if (!mcp) return "Saved to the library. Drive copy skipped: connectors aren't available in this view.";
+  try{ const where = await saveToDrive(); return `Saved to the library and to Google Drive (${where}).`; }
+  catch(e){ return "Saved to the library, but the Drive copy failed: " + (mcpMsg(e) || e?.code || "unknown error"); }
+}
+
+/* ---------- G: several at once ---------- */
+async function runBatch(){
+  const st = $("#batchStatus");
+  const list = [...new Set($("#batchList").value.split(/\n/).map(x => x.trim()).filter(Boolean))].slice(0, 7);
+  if (!list.length){ setStatus(st, "Add at least one chapter, one per line.", true); return; }
+  if (!sample){ setStatus(st, noGeminiMsg(), true); return; }
+  if (!db){ setStatus(st, "Making several at once needs the library. Open the studio on claude.ai.", true); return; }
+  const base = {...readForm(), photos: false, notes: $("#fNotes").value.trim()};
+  if (base.type === "worksheet" && !(base.kinds||[]).length){ setStatus(st, "Tick at least one question type.", true); return; }
+  busy($("#batchGo"), true); busy($("#goBtn"), true); const ok = [], bad = []; let drv = "";
+  try{
+    for (let i = 0; i < list.length; i++){
+      setStatus(st, `Making ${i+1} of ${list.length}: ${list[i]}…`); prog(i / list.length);
+      try{
+        const req = {...base, chapter: list[i]}; const data = await makeData(req);
+        await renderSheet(req, data); $("#sampleNote")?.remove(); rememberChapter(req);
+        const msg = await saveCurrent(); if (/failed|skipped/.test(msg)) drv = msg.replace(/^Saved to the library[,.]?\s*(but )?/, "");
+        ok.push(list[i]);
+      }catch(e){ bad.push(list[i]); if (e?.code === "rate_limited" || e?.code === "not_granted"){ bad.push(...list.slice(i+1)); break; } }
+    }
+  }finally{ busy($("#batchGo"), false); busy($("#goBtn"), false); prog(null); }
+  defaultsForShare();
+  setStatus(st, `${ok.length} of ${list.length} made and saved to the library.${bad.length ? " Not made: " + bad.join(", ") + "." : ""}${drv ? " " + drv : ""}${modelLine()}`, bad.length > 0);
+}
+
+/* ---------- I: send back to the teacher ---------- */
+function afterRequest(id){
+  const r = reqDocs.find(x => x.id === id); if (!r || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(r.email||"")) return;
+  const p = $("#sharePanel"); p.hidden = false; $("#shareBtn").setAttribute("aria-expanded", "true");
+  $("#mTo").value = r.email; const what = TYPE_NAME[current.req.type] || "sheet";
+  $("#mMsg").value = `Hello ${r.teacher},\n\nHere is the ${what.toLowerCase()} you asked for: Class ${current.req.cls} ${current.req.subject}, ${current.req.chapter}. The PDF is attached.\n\nRegards,\n${BRAND.name}`;
+  setStatus($("#mStatus"), `This was ${r.teacher}'s request. Check the sheet, then press Send email to send it to them.`);
+}
+
+/* ---------- F: online quiz file ---------- */
+function quizItems(data){
+  const out = [];
+  for (const s of data.sections || []) for (const q of s.questions || []){
+    const ans = String(q.answer||"").trim(); const text = String(q.q||"").trim(); if (!text || !ans) continue;
+    if (Array.isArray(q.options) && q.options.filter(Boolean).length >= 2){
+      const ci = correctIdx(q); if (ci >= 0) out.push({t:"mcq", q:text, o:q.options.map(stripLbl), a:ci}); continue;
+    }
+    if (Array.isArray(q.pairs)) continue;
+    const tf = ans.match(/^(true|false)\b/i);
+    if (q.kind === "tf" || (tf && ans.split(/\s+/).length <= 8)){ if (tf) out.push({t:"tf", q:text, a: tf[1].toLowerCase() === "true"}); continue; }
+    const words = ans.split(/\s+/).length;
+    if (["fill","oneword"].includes(q.kind) || (!q.kind && words <= 4 && (/_{3,}/.test(text) || (+q.marks||1) <= 1))){
+      if (words <= 5) out.push({t:"txt", q:text, a:[ans, ...ans.split(/\s*(?:\/|;|\bor\b)\s*/i)].map(normTxt).filter(Boolean), show: ans});
+    }
+  }
+  return out;
+}
+function quizHtml(items, r, title, phone){
+  const json = s => JSON.stringify(s).replace(/</g, "\\u003c");
+  const logo = imgOk(BRAND.logo) ? `<img src="${esc(BRAND.logo)}" alt="" width="44" height="44" style="border-radius:50%">` : `<span class="lg">${esc(BRAND.short)}</span>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} | ${esc(BRAND.name)}</title>
+<style>body{margin:0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:#f6f3ec;color:#1b2430}header{background:${esc(BRAND.primary)};color:#fff;padding:14px 16px;display:flex;gap:12px;align-items:center}
+header b{font-size:18px;display:block}header small{opacity:.85}.lg{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:${esc(BRAND.accent)};color:#14202e;font-weight:800}
+main{max-width:680px;margin:0 auto;padding:14px}.c{background:#fff;border:1px solid #e2dccf;border-radius:12px;padding:14px;margin:10px 0}.c p{margin:0 0 8px;font-weight:600}
+label.o{display:flex;gap:10px;align-items:flex-start;padding:9px 10px;border:1px solid #e2dccf;border-radius:9px;margin:6px 0;cursor:pointer}input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 10px;border:1px solid #c9c2b4;border-radius:9px}
+button,a.b{display:block;width:100%;box-sizing:border-box;text-align:center;font:inherit;font-weight:700;padding:12px;border:0;border-radius:10px;background:${esc(BRAND.primary)};color:#fff;margin:12px 0;text-decoration:none;cursor:pointer}a.wa{background:#1f8f4e}
+.ok{border-color:#2e9e5b;background:#effaf3}.no{border-color:#d0453f;background:#fdf0ef}.fb{font-size:14px;margin-top:6px}.sc{font-size:28px;font-weight:800;text-align:center;color:${esc(BRAND.primary)}}</style></head>
+<body><header>${logo}<div><b>${esc(BRAND.name)}</b><small>Class ${esc(r.cls)} · ${esc(r.subject)} · ${esc(title)}</small></div></header><main id="app"></main>
+<script>const Q=${json(items)},PH=${json(phone)},TITLE=${json(title)};
+const app=document.getElementById("app"),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const norm=s=>String(s||"").toLowerCase().normalize("NFKC").replace(/[^\\p{L}\\p{N}]+/gu," ").trim();
+const nm=el("div","c");nm.appendChild(el("p",null,"Your name"));const name=el("input");name.type="text";name.autocomplete="name";nm.appendChild(name);app.appendChild(nm);
+const cards=Q.map((q,i)=>{const c=el("div","c");c.appendChild(el("p",null,(i+1)+". "+q.q));
+ if(q.t==="mcq"||q.t==="tf"){(q.t==="tf"?["True","False"]:q.o).forEach((o,j)=>{const l=el("label","o"),r=el("input");r.type="radio";r.name="q"+i;r.value=j;l.appendChild(r);l.appendChild(el("span",null,o));c.appendChild(l);});}
+ else{const t=el("input");t.type="text";t.name="q"+i;t.autocomplete="off";c.appendChild(t);}
+ app.appendChild(c);return c;});
+const go=el("button",null,"Submit answers");app.appendChild(go);const res=el("div");app.appendChild(res);
+go.onclick=()=>{if(!name.value.trim()){name.focus();alert("Please type your name first.");return;}
+ let s=0;Q.forEach((q,i)=>{const c=cards[i];c.querySelectorAll(".fb").forEach(x=>x.remove());let ok=false,right="";
+  if(q.t==="txt"){const v=norm(c.querySelector("input").value);ok=!!v&&q.a.includes(v);right=q.show;}
+  else{const r=c.querySelector("input:checked");const v=r?+r.value:-1;if(q.t==="tf"){ok=v===(q.a?0:1);right=q.a?"True":"False";}else{ok=v===q.a;right=q.o[q.a];}}
+  if(ok)s++;c.className="c "+(ok?"ok":"no");c.appendChild(el("div","fb",ok?"Correct":"Answer: "+right));c.querySelectorAll("input").forEach(x=>x.disabled=true);});
+ go.remove();name.disabled=true;res.appendChild(el("div","sc",s+" / "+Q.length));
+ if(PH){const a=el("a","b wa","Send my score on WhatsApp");a.href="https://wa.me/"+PH+"?text="+encodeURIComponent("Name: "+name.value.trim()+"\\nQuiz: "+TITLE+"\\nScore: "+s+"/"+Q.length);a.target="_blank";a.rel="noopener";res.appendChild(a);}
+ scrollTo({top:document.body.scrollHeight,behavior:"smooth"});};
+<\/script></body></html>`;
+}
+async function makeQuiz(){
+  const st = $("#qStatus"); if (!current) return;
+  if (!downloads){ setStatus(st, "Downloads aren't available in this view.", true); return; }
+  const items = quizItems(current.data);
+  if (items.length < 3){ setStatus(st, "This sheet has fewer than 3 questions that can be marked automatically. Tick multiple choice, true/false or fill in the blanks and generate again.", true); return; }
+  const phone = normPhone($("#qPhone").value);
+  if (phone && (phone.length < 10 || phone.length > 15)){ setStatus(st, "Enter the number like 98xxxxxxxx, or leave it empty.", true); return; }
+  const title = String(current.data.title || current.req.chapter).slice(0, 120) + (current.req.set ? ` (Set ${current.req.set})` : "");
+  const blob = new Blob([quizHtml(items, current.req, title, phone)], {type: "text/html"});
+  try{ await downloads.save({filename: fileBase() + " Quiz.html", data: blob});
+    setStatus(st, `Quiz saved with ${items.length} questions. Send the file in your class WhatsApp group.`); }
+  catch(e){ if (e?.code !== "declined") setStatus(st, "Couldn't save the quiz file.", true); }
+}
+
+function wireRound4(){
+  $("#setBtn").addEventListener("click", makeSet);
+  $("#sheet").addEventListener("mousedown", e => { if (e.target.closest(".rq")) e.preventDefault(); });
+  $("#sheet").addEventListener("click", e => { const b = e.target.closest(".rq"); if (b && !b.disabled) remakeQuestion(b); });
+  $("#chSuggest").addEventListener("click", suggestChapters); wireChapterSel();
+  $("#fClass").addEventListener("change", loadChapters); $("#fSubject").addEventListener("change", loadChapters);
+  $("#batchGo").addEventListener("click", runBatch);
+  $("#driveOn").addEventListener("change", async e => { driveCfg.on = e.target.checked; if (db) try{ await db.doc("config/drive").set(driveCfg); }catch{} });
+  $("#quizWrap").addEventListener("submit", e => { e.preventDefault(); makeQuiz(); });
+}
+/* ---------- sharing via the viewer's connectors ---------- */
+const normPhone = v => { let d = String(v||"").replace(/\D/g, "").replace(/^0+/, ""); if (d.length === 10) d = "91" + d; return d; };
+function mcpMsg(e){
+  if (e?.code === "too_big") return "This PDF is too big to send from this view. Use Download + WhatsApp below instead.";
+  const s = e?.server || "the app";
+  return ({needs_reauth:`Reconnect ${s} in claude.ai Settings → Connectors, then try again.`,
+    server_not_connected:`Add the ${s} connector in claude.ai Settings → Connectors, then try again.`,
+    selection_required:`Choose which ${s} connector to use when Gemini asks, then try again.`,
+    not_in_manifest:`${s} isn't allowed for this page. Allow it when Gemini asks.`,
+    approval_required:`This needs your approval. Open the studio on claude.ai and allow it when asked.`,
+    blocked_by_policy:`Your organization blocks this action.`,
+    server_unavailable:`${s} didn't answer. It may or may not have gone through, so check before trying again.`,
+    tool_error:`${s} refused: ${String(e?.message||"").slice(0,160)}`,
+    response_too_large:`${s} sent back too much data. The file may still have been created; check your Drive.`,
+    not_granted:`Connectors aren't allowed in this view. Open the studio on claude.ai.`, capability_disabled:`Connectors aren't available in this view. Open the studio on claude.ai.`,
+    upstream_error:`${s} had a problem${e?.message ? ": " + String(e.message).slice(0,140) : ""}. Try again in a moment.`})[e?.code] || null;
+}
+const toB64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1]); r.onerror = no; r.readAsDataURL(blob); });
+async function fileLeaf(blob, name){
+  if (fileArgs) return {$file:{data: blob, name, type:"application/pdf"}};
+  if (blob.size > 700000) throw {code:"too_big"};
+  return toB64(blob);
+}
+function defaultsForShare(){
+  if (!current) return; const r = current.req;
+  const what = `${r.type==="diagram"?"Diagram":TYPE_NAME[r.type]}: Class ${r.cls} ${r.subject}, ${r.chapter}`;
+  $("#mSub").value = `${BRAND.name} | ${what}`;
+  $("#mMsg").value = `Hello,\n\nPlease find attached the ${what}.\n\nRegards,\n${BRAND.name}`;
+  $("#wMsg").value = `${BRAND.name}\n${what}`;
+}
+$("#shareBtn").addEventListener("click", () => {
+  const p = $("#sharePanel"); p.hidden = !p.hidden; $("#shareBtn").setAttribute("aria-expanded", String(!p.hidden));
+  if (!p.hidden && !$("#mSub").value) defaultsForShare();
+  });
+async function sendMail(draft){
+  const to = $("#mTo").value.trim(); const st = $("#mStatus");
+  if (!/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(to)){ setStatus(st, "Enter one valid email address.", true); return; }
+  if (!mcp){ setStatus(st, "Connectors aren't available in this view.", true); return; }
+  const btn = draft ? $("#mDraft") : $("#mSend");
+  await withPdf(btn, st, async blob => {
+    const name = fileBase() + ".pdf";
+    const input = {to:[to], subject:$("#mSub").value.trim() || name, body:$("#mMsg").value, attachments:[{content: await fileLeaf(blob, name), filename:name, mimeType:"application/pdf"}]};
+    setStatus(st, draft ? "Saving the draft in Gmail…" : "Sending from your Gmail…");
+    await mcp.callTool("Gmail", draft ? "create_draft" : "send_message", input);
+    setStatus(st, draft ? `Draft saved in your Gmail for ${to}.` : `Sent to ${to}.`);
+  });
+}
+$("#mailForm").addEventListener("submit", e => { e.preventDefault(); sendMail(false); });
+$("#mDraft").addEventListener("click", () => sendMail(true));
+$("#waForm").addEventListener("submit", async e => {
+  e.preventDefault(); const st = $("#wStatus");
+  if (!mcp){ setStatus(st, "Connectors aren't available in this view.", true); return; }
+  const phone = normPhone($("#wPhone").value);
+  if (phone && (phone.length < 10 || phone.length > 15)){ setStatus(st, "Enter the phone number with country code, like 91 98xxxxxxxx, or leave it empty.", true); return; }
+  await withPdf($("#wGo"), st, async blob => {
+    const name = fileBase() + ".pdf";
+    setStatus(st, "Uploading to your Google Drive…");
+    const made = await mcp.callTool("Google Drive", "create_file", {title:name, base64Content: await fileLeaf(blob, name), contentMimeType:"application/pdf", disableConversionToGoogleType:true});
+    const findId = o => { if (!o || typeof o !== "object") return ""; for (const k of ["id","fileId"]) if (typeof o[k] === "string") return o[k]; for (const v of Object.values(o)){ const f = findId(v); if (f) return f; } return ""; };
+    let p = made.payload; if (typeof p === "string"){ try{ p = JSON.parse(p); }catch{ const m = p.match(/[-\w]{25,}/); p = {id: m ? m[0] : ""}; } }
+    const id = findId(p);
+    if (!/^[\w-]{10,}$/.test(id)) throw {code:"tool_error", server:"Google Drive", message:"no file id came back"};
+    setStatus(st, "Making a view link…");
+    let link = `https://drive.google.com/file/d/${id}/view`;
+    try{ const sh = await mcp.callTool("Google Drive", "share_file", {fileId:id, role:"reader", permissionId:"anyoneWithLink"});
+      const sl = sh.payload?.shareableLink; if (typeof sl === "string" && sl.startsWith("https://")) link = sl; }
+    catch(err){ setStatus(st, "Uploaded, but the link couldn't be opened to everyone: " + (mcpMsg(err) || err?.code || "unknown") + " The link will only work for you.", true); }
+    const text = `${$("#wMsg").value.trim()}\n${link}`;
+    $("#wOpen").href = `https://wa.me/${phone}?text=${encodeURIComponent(text)}`; $("#wDrive").href = link; $("#wDrive").hidden = false;
+    $("#wLinks").hidden = false; if (!st.classList.contains("err")) setStatus(st, "Ready. Press Open WhatsApp and send.");
+  });
+});
+
+$("#wDl").addEventListener("click", () => withPdf($("#wDl"), $("#wStatus"), async blob => {
+  const st = $("#wStatus"); const phone = normPhone($("#wPhone").value);
+  if (!downloads){ setStatus(st, "Downloads aren't available in this view.", true); return; }
+  await downloads.save({filename: fileBase() + ".pdf", data: blob});
+  $("#wOpen").href = `https://wa.me/${phone}?text=${encodeURIComponent($("#wMsg").value.trim())}`; $("#wDrive").hidden = true;
+  $("#wLinks").hidden = false; setStatus(st, "PDF saved. Press Open WhatsApp, then attach the PDF in the chat.");
+}));
+
+/* ---------- library ---------- */
+let libDocs = [];
+$("#saveLib").addEventListener("click", async () => {
+  const st = $("#sheetStatus");
+  if (!db){ setStatus(st, "The library isn't available in this view.", true); return; }
+  if (!current || (current.savedId && !current.dirty)) return; busy($("#saveLib"), true);
+  if ($("#driveOn").checked) setStatus(st, "Saving to the library and Google Drive…");
+  try{ const msg = await saveCurrent(); setStatus(st, msg || "Saved to the library.", /failed|skipped/.test(msg)); }
+  catch(e){ setStatus(st, e?.code === "quota_exceeded" ? "The library is full. Delete old items first." : "Couldn't save. You may need edit access to this studio.", true); }
+  finally{ busy($("#saveLib"), false); savedState(); }
+});
+function savedState(){ const b = $("#saveLib"); const on = !!current?.savedId && !current.dirty; b.textContent = on ? "Saved ✓" : current?.dirty ? "Save changes" : "Save to library"; b.disabled = on; b.title = on ? "Already in the library" : ""; }
+const typeLabel = r => r?.type === "diagram" ? (DIAG_NAME[r.style] || "Diagram") : (TYPE_NAME[r?.type] || "");
+const subjKey = s => String(s||"").trim().toLowerCase().replace(/^maths?$/, "mathematics");
+function fillSelect(sel, values, label){
+  const cur = sel.value; sel.innerHTML = `<option value="">${label}</option>` + values.map(([v,t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+  if (values.some(([v]) => v === cur)) sel.value = cur;
+}
+function renderLib(){
+  const subs = new Map(); libDocs.forEach(d => { const k = subjKey(d.req?.subject); if (k && !subs.has(k)) subs.set(k, String(d.req.subject).trim()); });
+  fillSelect($("#fCls"), [...new Set(libDocs.map(d => +d.req?.cls).filter(Boolean))].sort((a,b)=>a-b).map(c => [String(c), "Class " + c]), "All classes");
+  fillSelect($("#fSub"), [...subs].sort((a,b)=>a[1].localeCompare(b[1])), "All subjects");
+  fillSelect($("#fTyp"), TYPES.filter(([v]) => libDocs.some(d => d.req?.type === v)), "All types");
+  const q = $("#libSearch").value.toLowerCase(), c = $("#fCls").value, s = $("#fSub").value, t = $("#fTyp").value, w = +$("#fWhen").value;
+  const since = w ? (w === 1 ? new Date(new Date().toDateString()).getTime() : Date.now() - w*864e5) : 0;
+  const rows = libDocs.filter(d => (!q || JSON.stringify([d.title,d.req?.chapter]).toLowerCase().includes(q)) && (!c || String(d.req?.cls) === c) && (!s || subjKey(d.req?.subject) === s) && (!t || d.req?.type === t) && (+d.created||0) >= since);
+  $("#libCount").textContent = libDocs.length;
+  $("#libShown").textContent = libDocs.length ? `Showing ${rows.length} of ${libDocs.length} saved item${libDocs.length === 1 ? "" : "s"}.` : "";
+  $("#lib").innerHTML = rows.length ? rows.map(d => `<div class="item"><div class="t"><b>${esc(d.title)}</b><small>Class ${esc(d.req?.cls)} · ${esc(d.req?.subject)} · ${esc(typeLabel(d.req))}${d.req?.type==="paper"?" · "+esc(d.req.marks)+" marks":d.req?.count?" · "+esc(d.req.count)+" questions":""} · ${esc(new Date(+d.created||0).toLocaleDateString("en-IN"))}</small></div>
+    <div class="acts"><button type="button" data-open="${esc(d.id)}">Open</button><button type="button" class="go" data-dl="${esc(d.id)}">Download PDF</button><button type="button" data-reuse="${esc(d.id)}" title="Load these settings into the Studio to make a fresh version">Reuse</button><button type="button" data-del="${esc(d.id)}">Delete</button></div></div>`).join("")
+    : `<div class="empty">${libDocs.length ? "Nothing matches these filters." : "Nothing saved yet. Generate something in the Studio and press Save to library."}</div>`;
+}
+["#libSearch","#fCls","#fSub","#fTyp","#fWhen"].forEach(s => $(s).addEventListener(s === "#libSearch" ? "input" : "change", renderLib));
+$("#fClear").addEventListener("click", () => { ["#libSearch","#fCls","#fSub","#fTyp","#fWhen"].forEach(s => $(s).value = ""); renderLib(); });
+async function openDoc(doc){
+  location.hash = "studio"; await renderSheet(doc.req, doc.data); current.savedId = doc.id; $("#sampleNote")?.remove(); defaultsForShare(); savedState();
+  setStatus($("#sheetStatus"), "Opened from the library. Download, share, or press Reuse in the library to make a fresh version.");
+}
+function reuseDoc(doc){ applySettings(doc.req || {}); location.hash = "studio"; setStatus($("#status"), "Settings loaded from the library. Change anything you like, then press Generate for a fresh version."); $("#genForm").scrollIntoView({behavior:"smooth", block:"start"}); }
+function applySettings(r){
+  $("#fClass").value = String(r.cls||7); setSubj("#fSubject", r.subject||""); $("#fChapter").value = r.chapter||"";
+  $("#fDiff").value = r.diff || "Medium"; $("#fLang").value = r.lang || "English"; $("#fNotes").value = r.notes || "";
+  $("#fModel").value = r.model && [...$("#fModel").options].some(o => o.value === r.model) ? r.model : "";
+  const radio = document.querySelector(`input[name=type][value="${CSS.escape(String(r.type))}"]`); if (radio) radio.checked = true; syncType();
+  if (r.type === "worksheet"){ if (r.count) $("#oCount").value = String(r.count); if (Array.isArray(r.kinds)) document.querySelectorAll("#oKinds input").forEach(i => i.checked = r.kinds.includes(i.value)); }
+  if (r.type === "paper" && r.marks) $("#oMarks").value = String(r.marks);
+  if (r.type === "diagram" && r.style) $("#oStyle").value = r.style;
+  if (r.type === "slides" && r.slides) $("#oSlides").value = String(r.slides);
+  if (r.type === "flashcards" && r.cards) $("#oCards").value = String(r.cards);
+  if (r.type === "lessonplan" && r.mins) $("#oMins").value = String(r.mins);
+  if ($("#oMix") && typeof r.mix === "string") $("#oMix").value = r.mix;
+  if (Array.isArray(r.chips) && CHIP_DEFAULTS[r.type]){ const list = chipsFor(r.type); r.chips.forEach(t => { if (typeof t === "string" && !list.some(c => c.t === t)) list.push({t:t.slice(0,120), on:true}); }); list.forEach(c => c.on = r.chips.includes(c.t)); }
+  renderChips(); loadChapters();
+}
+/* ---------- presets ---------- */
+let presets = [];
+function renderPresets(){
+  const cur = $("#presetSel").value;
+  $("#presetSel").innerHTML = `<option value="">${presets.length ? "Load a saved preset…" : "No presets yet"}</option>` + presets.map(p => `<option value="${esc(p.id)}">${esc(p.name)}</option>`).join("");
+  if (presets.some(p => p.id === cur)) $("#presetSel").value = cur; $("#presetDel").hidden = !$("#presetSel").value;
+}
+$("#presetSel").addEventListener("change", () => {
+  const p = presets.find(x => x.id === $("#presetSel").value); $("#presetDel").hidden = !p; if (!p) return;
+  applySettings(p.req || {}); setStatus($("#status"), `Preset "${p.name}" loaded. Change the chapter and press Generate.`);
+});
+$("#presetSave").addEventListener("click", async () => {
+  const name = $("#presetName").value.trim().slice(0,60); const st = $("#status");
+  if (!name){ setStatus(st, "Type a name for the preset first.", true); $("#presetName").focus(); return; }
+  if (!db){ setStatus(st, "Presets need the studio open on claude.ai.", true); return; }
+  const {photos: _p, notes: _n, ...req} = readForm();
+  try{ const same = presets.find(p => p.name.toLowerCase() === name.toLowerCase());
+    await (same ? db.collection("presets").doc(same.id).set({name, req, created: same.created || Date.now()}) : db.collection("presets").add({name, req, created: Date.now()}));
+    $("#presetName").value = ""; setStatus(st, `Preset "${name}" saved.`); }
+  catch{ setStatus(st, "Couldn't save the preset.", true); }
+});
+$("#presetDel").addEventListener("click", async e => {
+  const b = e.currentTarget; const id = $("#presetSel").value; if (!id) return;
+  if (!b.dataset.sure){ b.dataset.sure = 1; b.textContent = "Tap again"; setTimeout(() => { delete b.dataset.sure; b.textContent = "Delete"; }, 3000); return; }
+  try{ await db.collection("presets").doc(id).delete(); $("#presetSel").value = ""; renderPresets(); }catch{}
+});
+$("#lib").addEventListener("click", async e => {
+  const o = e.target.closest("[data-open]"), d = e.target.closest("[data-del]"), dl = e.target.closest("[data-dl]"), ru = e.target.closest("[data-reuse]");
+  const find = id => { const doc = libDocs.find(x => x.id === id); return doc && doc.req?.type in TYPE_NAME ? doc : null; };
+  if (o){ const doc = find(o.dataset.open); if (doc) await openDoc(doc); }
+  if (ru){ const doc = find(ru.dataset.reuse); if (doc) reuseDoc(doc); }
+  if (dl){ const doc = find(dl.dataset.dl); if (!doc) return; await openDoc(doc); await new Promise(r => setTimeout(r, 300)); $("#pdfBtn").click(); }
+  if (d){ if (d.dataset.sure){ d.disabled = true; try{ await db.collection("library").doc(d.dataset.del).delete(); }catch{ d.textContent = "Couldn't delete"; } }
+    else { d.dataset.sure = 1; d.textContent = "Tap again to delete"; } }
+});
+
+/* ---------- requests ---------- */
+let reqDocs = [];
+$("#reqForm").addEventListener("submit", async e => {
+  e.preventDefault(); const st = $("#reqStatus");
+  if (!db){ setStatus(st, "Requests can't be saved in this view.", true); return; }
+  const email = $("#rEmail").value.trim();
+  if (email && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(email)){ setStatus(st, "Check the email address, or leave it empty.", true); return; }
+  busy($("#reqBtn"), true);
+  try{
+    await db.collection("requests").add({teacher:$("#rTeacher").value.trim(), email, cls:+$("#rClass").value, subject:$("#rSubject").value.trim(), chapter:$("#rChapter").value.trim(), type:$("#rType").value, due:$("#rDue").value, notes:$("#rNotes").value.trim(), status:"new", created:Date.now()});
+    setStatus(st, "Request sent to the coordinator."); ["#rChapter","#rNotes","#rDue"].forEach(s => $(s).value = "");
+  }catch{ setStatus(st, "Couldn't send. You may need edit access to this studio.", true); }
+  finally{ busy($("#reqBtn"), false); }
+});
+function renderQueue(){
+  const open = reqDocs.filter(r => r.status !== "done"), done = reqDocs.filter(r => r.status === "done");
+  const nc = $("#newCount"); nc.hidden = !open.length; nc.textContent = open.length;
+  const row = r => `<div class="item"><span class="tag ${r.status==="done"?"done":"new"}">${r.status==="done"?"Done":"New"}</span>
+    <div class="t"><b>Class ${esc(r.cls)} ${esc(r.subject)}: ${esc(r.chapter)}</b><small>${esc(TYPE_NAME[r.type]||r.type)} · from ${esc(r.teacher)}${r.email?" ("+esc(r.email)+")":""}${/^\d{4}-\d{2}-\d{2}$/.test(r.due||"")?" · needed by "+esc(new Date(r.due+"T00:00").toLocaleDateString("en-IN")):""}${r.notes?" · "+esc(r.notes):""}</small></div>
+    ${r.status==="done"?"":`<button type="button" data-make="${esc(r.id)}">Make in Studio</button>`}</div>`;
+  $("#queue").innerHTML = reqDocs.length ? open.map(row).join("") + done.slice(0,15).map(row).join("") : `<div class="empty">No requests yet. Teachers' requests appear here.</div>`;
+}
+$("#queue").addEventListener("click", e => {
+  const b = e.target.closest("[data-make]"); if (!b) return;
+  const r = reqDocs.find(x => x.id === b.dataset.make); if (!r) return;
+  $("#fClass").value = String(r.cls); setSubj("#fSubject", r.subject); $("#fChapter").value = r.chapter; $("#fNotes").value = r.notes || ""; loadChapters();
+  const radio = document.querySelector(`input[name=type][value="${CSS.escape(String(r.type))}"]`); if (radio) radio.checked = true; syncType();
+  $("#genForm").dataset.req = r.id; location.hash = "studio";
+  setStatus($("#status"), `Filled from ${r.teacher}'s request. Press Generate.`);
+});
+async function markDone(id){ try{ await db?.collection("requests").doc(id).update({status:"done", doneAt:Date.now()}); }catch{} }
+
+/* ---------- brand tab ---------- */
+let pendingLogo = null;
+function fillBrandForm(){
+  $("#bnName").value = BRAND.name; $("#bnShort").value = BRAND.short; $("#bnBoard").value = BRAND.board; $("#bnTag").value = BRAND.tagline;
+  $("#bnFoot").value = BRAND.footer; $("#bnPrim").value = BRAND.primary; $("#bnAcc").value = BRAND.accent; $("#bnWmOn").checked = !!BRAND.wmOn; $("#bnWm").value = BRAND.wm || "";
+  pendingLogo = BRAND.logo || ""; $("#logoPrev").innerHTML = logoHtml(52);
+}
+$("#bnLogo").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{ const bmp = await createImageBitmap(f); const s = Math.min(1, 256/Math.max(bmp.width,bmp.height)); const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width*s); c.height = Math.round(bmp.height*s); c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+    pendingLogo = c.toDataURL("image/png"); const img = new Image(); img.src = pendingLogo; img.width = img.height = 52; img.className = "logo"; img.alt = ""; $("#logoPrev").replaceChildren(img);
+  }catch{ setStatus($("#brandStatus"), "That image couldn't be read.", true); }
+});
+$("#logoClear").addEventListener("click", () => { pendingLogo = ""; $("#bnLogo").value = ""; $("#logoPrev").textContent = "Initials will be used."; });
+$("#brandForm").addEventListener("submit", async e => {
+  e.preventDefault(); const st = $("#brandStatus");
+  const next = {name:$("#bnName").value.trim()||DEFAULT_BRAND.name, short:($("#bnShort").value.trim()||"A").slice(0,4), board:$("#bnBoard").value.trim(), tagline:$("#bnTag").value.trim(),
+    footer:$("#bnFoot").value.trim(), primary:$("#bnPrim").value, accent:$("#bnAcc").value, logo: imgOk(pendingLogo) ? pendingLogo : "", wmOn:$("#bnWmOn").checked, wm:$("#bnWm").value.trim()};
+  BRAND = {...DEFAULT_BRAND, ...next}; applyBrand();
+  if (!db){ setStatus(st, "Applied for now. Saving needs the studio open on claude.ai.", true); return; }
+  busy($("#brandSave"), true);
+  try{ await db.doc("config/brand").set(next); setStatus(st, "Saved. Every sheet now uses the new brand."); }
+  catch{ setStatus(st, "Applied here, but couldn't save. You may need edit access.", true); }
+  finally{ busy($("#brandSave"), false); }
+});
+
+/* ---------- routing ---------- */
+function route(){
+  const v = ["studio","requests","library","brand","settings"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "studio";
+  document.querySelectorAll(".view").forEach(s => s.classList.toggle("on", s.id === "v-" + v));
+  document.querySelectorAll("nav a").forEach(a => a.classList.toggle("on", a.dataset.v === v));
+  if (v === "brand") fillBrandForm();
+}
+addEventListener("hashchange", route);
+
+/* ---------- start ---------- */
+applyBrand(); syncType(); route(); wireRound4();
+renderSheet({cls:7,subject:"Science",chapter:"Nutrition in Plants",type:"worksheet",diff:"Medium",lang:"English"}, SAMPLE).then(() =>
+  $("#sheet").insertAdjacentHTML("beforeend", '<p class="sample" id="sampleNote">Sample sheet shown until you generate one.</p>'));
+(async () => {
+  const c = window.claude;
+  if (!c?.use){ $("#queue").innerHTML = $("#lib").innerHTML = '<div class="empty">Open this studio on claude.ai to use requests and the library.</div>'; return; }
+  [sample, db, downloads, mcp] = await Promise.all(["sample","db","downloads","mcp"].map(n => c.use(n).catch(() => null))); capsDone = true;
+  if (sample?.limits){ try{ canImages = !!(await sample.limits()).images; }catch{} }
+  if (!canImages) $("#photoHint").textContent = "Photo input isn't available in this view; Gemini will use the chapter name.";
+  if (mcp){ try{ fileArgs = !!(await mcp.listTools()).fileArgs; }catch{} }
+  if (!db){ $("#queue").innerHTML = $("#lib").innerHTML = '<div class="empty">Sign in on claude.ai to see requests and the library.</div>'; return; }
+  db.doc("config/brand").onSnapshot(s => { const d = s.data(); if (d){ BRAND = {...DEFAULT_BRAND, ...d}; applyBrand(); if (location.hash === "#brand") fillBrandForm(); } }, () => {});
+  db.doc("config/chips").onSnapshot(s => { const d = s.data(); if (d?.types && typeof d.types === "object" && !s.metadata.hasPendingWrites){
+    for (const [k,v] of Object.entries(d.types)) if (k in CHIP_DEFAULTS && Array.isArray(v)) chipState[k] = v.filter(x => x && typeof x.t === "string").map(x => ({t:x.t.slice(0,120), on:!!x.on}));
+    renderChips(); } }, () => {});
+  const sub = (col, cb, el) => { const t = setTimeout(() => { el.innerHTML = '<div class="empty">Still connecting… data may be out of date.</div>'; }, 10000);
+    db.collection(col).orderBy("created","desc").limit(200).onSnapshot(s => { if (!s.metadata.fromCache) clearTimeout(t); cb(s.docs.map(d => ({id:d.id, ...d.data()}))); },
+      () => { clearTimeout(t); el.innerHTML = '<div class="empty">Couldn\'t load this list.</div>'; }); };
+  sub("requests", d => { reqDocs = d; renderQueue(); }, $("#queue"));
+  sub("library", d => { libDocs = d; renderLib(); }, $("#lib"));
+  db.collection("presets").orderBy("created","desc").limit(100).onSnapshot(s => { presets = s.docs.map(d => ({id:d.id, ...d.data()})).filter(p => typeof p.name === "string"); renderPresets(); }, () => {});
+  db.doc("config/drive").onSnapshot(s => { const d = s.data(); if (d && typeof d === "object"){ driveCfg = {on: !!d.on, folders: d.folders && typeof d.folders === "object" ? {...d.folders} : {}}; $("#driveOn").checked = driveCfg.on; } }, () => {});
+  loadChapters();
+})();
+}
+</script>
+<script>
+{
+const G = window.TCS_GEMINI, $ = s => document.querySelector(s);
+const say = (id, m, e) => { const el = $(id); el.className = "status" + (e ? " err" : ""); el.textContent = m; };
+const opt = (v, t) => { const o = document.createElement("option"); o.value = v; o.textContent = t ?? v; return o; };
+function fillModels(){
+  const t = G.tiers(); const names = [...new Set([...Object.values(G.DEF), ...Object.values(t), ...G.getList()])];
+  for (const k of ["quick", "default", "complex"]){ const s = $("#gT_" + k); s.replaceChildren(...names.map(n => opt(n))); s.value = t[k]; }
+  const f = $("#fModel"), cur = f.value;
+  f.replaceChildren(opt("", "Auto (recommended): the studio picks per task"), ...names.map(n => opt(n)));
+  f.value = names.includes(cur) ? cur : "";
+}
+function keyNote(){
+  const k = G.getKey();
+  say("#gStatus", k ? `A key is saved (ends in …${k.slice(-4)}).` : "No key saved yet. Paste your key and press Save and test key.", !k);
+}
+$("#gForm").addEventListener("submit", async e => {
+  e.preventDefault();
+  const typed = $("#gKey").value.trim(); if (typed) G.setKey(typed);
+  const key = G.getKey(); if (!key){ say("#gStatus", "Paste your key first.", true); return; }
+  $("#gSave").disabled = true; say("#gStatus", "Checking the key with Google…");
+  try{
+    const res = await fetch(`${G.API}/models?pageSize=1000`, {headers: {"x-goog-api-key": key}});
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j?.error?.message || "HTTP " + res.status);
+    const list = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => String(m.name || "").replace(/^models\//, "")).filter(n => /^gemini/.test(n) && !/tts|image|audio|live|embed|transcribe|translate|robotics|computer-use|omni/i.test(n)).sort();
+    G.setList(list); fillModels(); $("#gKey").value = "";
+    say("#gStatus", `Key works. ${list.length} text models available. Saved in this browser (ends in …${key.slice(-4)}).`);
+  }catch(err){ say("#gStatus", "Google didn't accept this key: " + String(err.message || err).slice(0, 200), true); }
+  finally{ $("#gSave").disabled = false; }
+});
+$("#gShow").addEventListener("click", e => { const i = $("#gKey"); const show = i.type === "password"; i.type = show ? "text" : "password"; e.currentTarget.textContent = show ? "Hide" : "Show"; });
+$("#gForget").addEventListener("click", () => { G.setKey(""); $("#gKey").value = ""; keyNote(); });
+$("#gSaveT").addEventListener("click", () => {
+  G.setTiers({quick: $("#gT_quick").value, default: $("#gT_default").value, complex: $("#gT_complex").value});
+  say("#gTStatus", "Saved.");
+});
+$("#gBackup").addEventListener("click", async () => {
+  const blob = new Blob([JSON.stringify({app: "tcs-gemini", saved: new Date().toISOString(), data: G.backup()}, null, 1)], {type: "application/json"});
+  await G.downloads.save({filename: "Content Studio backup " + new Date().toLocaleDateString("en-CA") + ".json", data: blob});
+  say("#gBStatus", "Backup downloaded. Keep it somewhere safe, like Google Drive.");
+});
+$("#gRestore").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try{ const j = JSON.parse(await f.text()); if (j?.app !== "tcs-gemini") throw 0; G.restore(j.data); say("#gBStatus", "Restored. Reloading…"); setTimeout(() => location.reload(), 600); }
+  catch{ say("#gBStatus", "That file isn't a Content Studio backup.", true); }
+  e.target.value = "";
+});
+fillModels(); keyNote();
+if (!G.getKey() && !location.hash) location.hash = "settings";
+}
+</script>
+</body></html>
